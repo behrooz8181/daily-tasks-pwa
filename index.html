@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+  
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#155eaa">
+
+
+  
+<title>کارهای روزانه</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:15px;background:#f2f2f2;font-family:Tahoma,Arial,sans-serif;direction:rtl}
+.container{max-width:600px;margin:auto;background:white;padding:20px;border-radius:15px;box-shadow:0 3px 15px rgba(0,0,0,.12)}
+h1{text-align:center;margin-top:0;font-size:23px}
+.bottom-exit-box{margin-top:16px;padding-top:14px;border-top:1px solid #eee;display:flex;justify-content:center}
+.exit-btn{width:100%;max-width:260px;border:none;background:#fbe9e7;color:#c62828;padding:12px 16px;border-radius:10px;font-size:14px;font-weight:bold;white-space:nowrap}
+.exit-btn:hover{background:#ffccbc}
+.hidden{display:none!important}
+
+.date-picker-wrapper{position:relative;margin-bottom:20px;display:flex;justify-content:center}
+.date-field-btn{position:relative;width:100%;max-width:360px;background:#f7fbff;border:1px solid #c5d9ee;color:#333;padding:10px 36px;border-radius:10px;font-family:Tahoma,Arial,sans-serif;font-size:14px;font-weight:bold;display:flex;align-items:center;justify-content:center;text-align:center;transition:border-color .15s,background .15s}
+.date-field-btn:hover,.date-field-btn:focus-visible{border-color:#1976d2;background:#eef6ff;outline:none}
+#dateText{width:100%;text-align:center}
+.date-field-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:16px;flex-shrink:0}
+
+.jalali-calendar-popup{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);z-index:2000;width:310px;max-width:calc(100vw - 40px);background:#fff;border:1px solid #c8d8e8;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:12px;text-align:center}
+.jalali-cal-header{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:10px}
+.jalali-cal-selects{display:flex;gap:6px;flex:1}
+.jalali-cal-selects select{flex:1;min-width:0;padding:6px;border:1px solid #bbb;border-radius:7px;font-family:Tahoma,Arial,sans-serif;font-size:13px;background:#fff;text-align:center}
+.jalali-cal-nav-btn{border:1px solid #d0d7de;background:#f6f8fa;color:#333;border-radius:7px;padding:6px 10px;font-size:14px;font-weight:bold;line-height:1}
+.jalali-cal-nav-btn:hover{background:#e9eef3}
+.jalali-cal-weekdays{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:11px;font-weight:bold;color:#666;margin-bottom:6px}
+.jalali-cal-weekdays span{padding:4px 0}
+.jalali-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.jalali-day-btn{border:none;background:transparent;border-radius:8px;padding:7px 2px;font-family:Tahoma,Arial,sans-serif;font-size:13px;color:#222;text-align:center;line-height:1.3}
+.jalali-day-btn:hover:not(:disabled){background:#e3f0ff;color:#1557b0}
+.jalali-day-btn.is-today{border:1px solid #1976d2;font-weight:bold}
+.jalali-day-btn.is-selected{background:#1976d2!important;color:#fff!important;font-weight:bold}
+.jalali-day-btn:disabled{opacity:0;cursor:default}
+.jalali-cal-footer{display:flex;justify-content:space-between;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid #eee}
+.jalali-today-btn{flex:1;border:none;background:#e8f5e9;color:#2e7d32;border-radius:7px;padding:7px;font-size:12px;font-weight:bold}
+.jalali-close-btn{border:none;background:#f0f2f5;color:#555;border-radius:7px;padding:7px 12px;font-size:12px}
+
+.task-row{display:flex;align-items:flex-start;gap:7px;padding:10px 5px;min-width:0}
+.task-checkbox{width:20px;height:20px;flex-shrink:0;cursor:pointer;margin-top:4px}
+.copy-content{display:block;flex:1;min-width:0;font-size:16px;line-height:1.8;overflow-wrap:break-word;user-select:text;-webkit-user-select:text}
+.task-text{display:inline}
+.copy-mark{display:inline;color:black;font-size:20px;font-weight:bold}
+.copy-mark.empty{display:none}
+.control-btn{flex-shrink:0;border:none;background:transparent;padding:3px;cursor:pointer;font-size:19px}
+.edit-btn{color:#1976d2}
+.delete-btn{color:#d32f2f}
+.task-divider{height:1px;background:#eee;width:100%;pointer-events:none}
+
+.add-box{display:flex;gap:8px;margin-top:12px}
+#taskInput{flex:1;min-width:0;padding:11px;border:1px solid #ccc;border-radius:8px;font-family:Tahoma;font-size:15px}
+button,input,select{font-family:Tahoma}
+button{touch-action:manipulation;cursor:pointer}
+.add-btn,.main-btn{border:none;background:#1976d2;color:white;padding:10px 14px;border-radius:8px;white-space:nowrap}
+
+.action-buttons-row{display:flex;gap:8px;margin-top:12px}
+.copy-daily-btn{flex:1;min-width:0;margin-top:0;border:none;background:#00897b;color:white;padding:13px 10px;border-radius:8px;font-size:14px;font-weight:bold;white-space:nowrap}
+.copy-daily-btn:active{background:#00695c}
+.gcal-btn{flex:1;min-width:0;border:none;background:#1a73e8;color:white;padding:13px 10px;border-radius:8px;font-size:14px;font-weight:bold;white-space:nowrap}
+.gcal-btn:active{background:#1557b0}
+
+.daily-backup-row{display:flex;justify-content:flex-end;margin-top:8px}
+.daily-backup-btn{width:calc(50% - 4px);border:none;background:#5e35b1;color:white;padding:12px 10px;border-radius:8px;font-size:13px;font-weight:bold;white-space:nowrap}
+.daily-backup-btn:active{background:#4527a0}
+
+.library-box{margin-top:22px;padding:13px;border:1px solid #d8e3ee;background:#f7fbff;border-radius:10px}
+.library-title{font-size:16px;font-weight:bold;margin-bottom:8px}
+.library-help{color:#666;font-size:12px;line-height:1.9;margin-bottom:12px}
+#librarySearch{width:100%;padding:11px;border:1px solid #bbb;border-radius:8px;font-size:14px;margin-bottom:10px}
+.library-list{max-height:350px;overflow-y:auto;background:white;border:1px solid #e4e4e4;border-radius:8px}
+.library-item{display:flex;align-items:flex-start;gap:9px;padding:10px;border-bottom:1px solid #eee;font-size:14px;line-height:1.8;overflow-wrap:anywhere}
+.library-item:last-child{border-bottom:none}
+.library-item input[type=checkbox]{width:19px;height:19px;flex-shrink:0;cursor:pointer;margin-top:5px}
+.library-item label{flex:1;min-width:0;cursor:pointer;overflow-wrap:anywhere}
+.library-item-text{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.9}
+.library-item-buttons{display:flex;gap:5px;flex-shrink:0}
+.library-item-buttons button{border:none;background:transparent;font-size:18px;padding:2px}
+.library-edit-btn{color:#1976d2}
+.library-delete-btn{color:#d32f2f}
+
+.library-edit-panel{margin-top:12px;padding:12px;background:#fff;border:1px solid #9dbfe0;border-radius:9px}
+.library-edit-title{font-weight:bold;font-size:14px;margin-bottom:10px}
+.library-edit-input{width:100%;min-width:0;padding:11px;border:1px solid #aaa;border-radius:7px;font-size:14px;margin-bottom:10px}
+.library-edit-actions{display:flex;flex-wrap:wrap;gap:8px}
+.library-edit-actions button{flex:1;min-width:115px}
+.library-save-btn{border:none;background:#388e3c;color:white;padding:10px 12px;border-radius:7px}
+.library-cancel-btn{border:none;background:#777;color:white;padding:10px 12px;border-radius:7px}
+
+.library-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.library-actions button{flex:1;min-width:120px}
+.secondary-btn{border:none;background:#607d8b;color:white;padding:10px;border-radius:8px}
+.backup-btn{border:none;background:#388e3c;color:white;padding:10px;border-radius:8px}
+.restore-btn{border:none;background:#00897b;color:white;padding:10px;border-radius:8px}
+.empty-library{padding:14px;color:#777;text-align:center;font-size:13px}
+
+.edit-box{display:flex;align-items:center;gap:6px;width:100%}
+.edit-input{flex:1;min-width:0;padding:8px;border:1px solid #aaa;border-radius:7px;font-size:15px}
+.save-btn,.cancel-btn,.confirm-btn,.reject-btn{border:none;border-radius:8px;padding:10px 13px;white-space:nowrap}
+.save-btn{background:#4caf50;color:white}
+.cancel-btn,.reject-btn{background:#777;color:white}
+.confirm-btn{background:#d32f2f;color:white}
+.delete-confirm{background:#fff3f3;border:1px solid #f0b0b0;border-radius:8px;padding:10px;margin-top:5px;text-align:center;width:100%}
+.delete-confirm-text{margin-bottom:8px;font-size:14px;line-height:1.9}
+
+.modal-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.48)}
+.modal-card{width:100%;max-width:360px;background:white;border-radius:18px;padding:23px 18px 18px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.25);animation:modalAppear .18s ease-out}
+.modal-icon{width:60px;height:60px;margin:0 auto 12px;border-radius:50%;background:#fff0f0;display:flex;align-items:center;justify-content:center;font-size:29px}
+.modal-title{font-size:18px;font-weight:bold;margin-bottom:12px;color:#333}
+.modal-message{font-size:14px;line-height:2;color:#555;overflow-wrap:anywhere;margin-bottom:20px}
+.modal-actions{display:flex;gap:10px}
+.modal-actions button{flex:1;padding:12px 8px;font-size:13px;font-weight:bold}
+.modal-actions-vertical{display:flex;flex-direction:column;gap:9px}
+.modal-actions-vertical button{width:100%;padding:12px 10px;font-size:13px;font-weight:bold}
+.modal-cancel{background:#edf0f3;color:#444;border:none;border-radius:9px}
+
+.exited-screen{max-width:420px;margin:60px auto;background:#fff;padding:28px 20px;border-radius:16px;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+.exited-screen p{color:#555;line-height:2;margin-bottom:20px}
+
+@keyframes modalAppear{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+@media(max-width:450px){
+.container{padding:15px}
+h1{font-size:20px}
+.task-row{gap:5px}
+.control-btn{font-size:18px}
+.copy-content{font-size:15px;line-height:1.8}
+.action-buttons-row{flex-direction:column}
+.daily-backup-btn{width:100%}
+.library-actions button{min-width:110px}
+.library-item{gap:6px;padding:9px 7px}
+.library-item-buttons{gap:2px}
+.library-item-buttons button{font-size:17px}
+}
+</style>
+</head>
+
+<body>
+<div class="container" id="appContainer">
+    <h1>📋 کارهای روزانه</h1>
+
+    <div class="date-picker-wrapper" id="datePickerWrapper">
+        <button
+            type="button"
+            id="date"
+            class="date-field-btn"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            title="برای انتخاب تاریخ شمسی کلیک کنید"
+        >
+            <span id="dateText"></span>
+            <span class="date-field-icon">🗓️</span>
+        </button>
+
+        <div id="jalaliCalendarPopup" class="jalali-calendar-popup hidden" role="dialog" aria-label="تقویم شمسی">
+            <div class="jalali-cal-header">
+                <button type="button" id="jalaliPrevMonth" class="jalali-cal-nav-btn" title="ماه قبل">›</button>
+                <div class="jalali-cal-selects">
+                    <select id="jalaliMonthSelect" aria-label="ماه شمسی"></select>
+                    <select id="jalaliYearSelect" aria-label="سال شمسی"></select>
+                </div>
+                <button type="button" id="jalaliNextMonth" class="jalali-cal-nav-btn" title="ماه بعد">‹</button>
+            </div>
+            <div class="jalali-cal-weekdays">
+                <span>ش</span>
+                <span>ی</span>
+                <span>د</span>
+                <span>س</span>
+                <span>چ</span>
+                <span>پ</span>
+                <span>ج</span>
+            </div>
+            <div id="jalaliDaysGrid" class="jalali-cal-grid"></div>
+            <div class="jalali-cal-footer">
+                <button type="button" id="jalaliTodayBtn" class="jalali-today-btn">امروز</button>
+                <button type="button" id="jalaliCloseBtn" class="jalali-close-btn">بستن</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="taskList"></div>
+
+    <div class="action-buttons-row">
+        <button type="button" class="copy-daily-btn" onclick="askCopyDailyTasks()">
+            📋 کپی کارهای روزانه
+        </button>
+        <button type="button" class="gcal-btn" onclick="askOpenGoogleCalendar()">
+            📅 بردن به گوگل کلندر
+        </button>
+    </div>
+
+    <div class="daily-backup-row">
+        <button type="button" class="daily-backup-btn" onclick="openDailyBackupRestoreDialog()">
+            💾 پشتیبان و بازیابی روزانه
+        </button>
+        <input id="dailyBackupFile" type="file" accept=".json,application/json" style="display:none">
+    </div>
+
+    <div class="add-box">
+        <input type="text" id="taskInput" placeholder="کار جدید را وارد کنید...">
+        <button type="button" class="add-btn" onclick="addTask()">افزودن</button>
+    </div>
+
+    <div class="library-box">
+        <div class="library-title">📚 فهرست آیتم‌های دائمی</div>
+
+        <div class="library-help">
+            برای افزودن کارهای قبلی به فهرست روزانه، آیتم‌ها را انتخاب کن.
+            برای تغییر یا حذف، از کلیدهای کنار هر آیتم استفاده کن.
+        </div>
+
+        <input
+            type="search"
+            id="librarySearch"
+            placeholder="🔎 جستجو در آیتم‌های دائمی..."
+            autocomplete="off"
+        >
+
+        <div id="libraryList" class="library-list"></div>
+
+        <div id="libraryEditPanel" class="library-edit-panel hidden">
+            <div class="library-edit-title">✏️ ویرایش آیتم دائمی</div>
+            <input
+                type="text"
+                id="libraryEditInput"
+                class="library-edit-input"
+                placeholder="نام جدید آیتم..."
+                autocomplete="off"
+            >
+            <div class="library-edit-actions">
+                <button type="button" class="library-save-btn" onclick="saveLibraryEdit()">
+                    ✓ تأیید و ذخیره
+                </button>
+                <button type="button" class="library-cancel-btn" onclick="cancelLibraryEdit()">
+                    لغو تغییرات
+                </button>
+            </div>
+        </div>
+
+        <div class="library-actions">
+            <button type="button" class="main-btn" onclick="addSelectedTasks()">افزودن انتخاب‌ها</button>
+            <button type="button" class="secondary-btn" onclick="selectAllLibrary(true)">انتخاب همه</button>
+            <button type="button" class="secondary-btn" onclick="selectAllLibrary(false)">لغو انتخاب</button>
+            <button type="button" class="backup-btn" onclick="backupLibrary()">⬇️ پشتیبان‌گیری دائمی</button>
+            <button type="button" class="restore-btn" onclick="requestLibraryRestore()">⬆️ بازیابی فهرست دائمی</button>
+            <input id="libraryBackupFile" type="file" accept=".json,application/json" style="display:none">
+        </div>
+    </div>
+
+    <div class="bottom-exit-box">
+        <button type="button" class="exit-btn" onclick="askExitApp()">🚪 خروج</button>
+    </div>
+</div>
+
+<div id="exitedScreen" class="exited-screen hidden">
+    <div style="font-size:36px;margin-bottom:10px">👋</div>
+    <h2 style="margin-top:0">از برنامه خارج شدید</h2>
+    <p>اطلاعات و کارهای شما در حافظه ذخیره شده‌اند. اگر دوباره خواستید وارد شوید، روی دکمه زیر بزنید.</p>
+    <button type="button" class="main-btn" onclick="reopenApp()">بازگشت به برنامه</button>
+</div>
+
+<div id="libraryDeleteModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+        <div class="modal-icon">🗑️</div>
+        <div id="modalTitle" class="modal-title">تأیید حذف آیتم</div>
+        <div class="modal-message">
+            آیا مطمئن هستی که می‌خواهی این آیتم را از فهرست دائمی حذف کنی؟
+            <br><strong id="modalItemName"></strong>
+        </div>
+        <div class="modal-actions">
+            <button type="button" id="confirmLibraryDelete" class="confirm-btn">بله، حذف شود</button>
+            <button type="button" id="cancelLibraryDelete" class="modal-cancel">خیر، انصراف</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let allowUnloadWithoutPrompt = false;
+let exitModalOpen = false;
+let isAppExited = false;
+
+function armBackTrap(){
+    if(isAppExited) return;
+    try{
+        history.pushState({dailyTasksGuard:true}, "", location.href);
+    }catch(err){}
+}
+
+armBackTrap();
+
+window.addEventListener("popstate",function(){
+    if(isAppExited) return;
+    armBackTrap();
+    if(!exitModalOpen){
+        askExitApp();
+    }
+});
+
+window.addEventListener("beforeunload",function(e){
+    if(allowUnloadWithoutPrompt || isAppExited) return;
+    e.preventDefault();
+    e.returnValue = "";
+});
+
+function askExitApp(){
+    if(exitModalOpen || isAppExited) return;
+    exitModalOpen = true;
+
+    const overlay = document.createElement("div");
+    overlay.className = "modal-overlay";
+    overlay.setAttribute("role","dialog");
+    overlay.setAttribute("aria-modal","true");
+
+    const card = document.createElement("div");
+    card.className = "modal-card";
+
+    const title = document.createElement("div");
+    title.className = "modal-title";
+    title.innerText = "تأیید خروج";
+
+    const message = document.createElement("div");
+    message.className = "modal-message";
+    message.innerText = "آیا مطمئن هستید که می‌خواهید خارج شوید؟";
+
+    const actions = document.createElement("div");
+    actions.className = "modal-actions";
+
+    const yesButton = document.createElement("button");
+    yesButton.type = "button";
+    yesButton.className = "confirm-btn";
+    yesButton.innerText = "بله، خارج شود";
+
+    const noButton = document.createElement("button");
+    noButton.type = "button";
+    noButton.className = "modal-cancel";
+    noButton.innerText = "خیر، انصراف";
+
+    noButton.addEventListener("click",function(){
+        exitModalOpen = false;
+        overlay.remove();
+        armBackTrap();
+    });
+
+    yesButton.addEventListener("click",function(){
+        exitModalOpen = false;
+        overlay.remove();
+        performExit();
+    });
+
+    actions.append(yesButton,noButton);
+    card.append(title,message,actions);
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+
+    noButton.focus();
+}
+
+function performExit(){
+    isAppExited = true;
+    allowUnloadWithoutPrompt = true;
+    try{
+        window.close();
+    }catch(err){}
+
+    document.getElementById("appContainer").classList.add("hidden");
+    document.getElementById("exitedScreen").classList.remove("hidden");
+}
+
+function reopenApp(){
+    isAppExited = false;
+    allowUnloadWithoutPrompt = false;
+    exitModalOpen = false;
+    document.getElementById("exitedScreen").classList.add("hidden");
+    document.getElementById("appContainer").classList.remove("hidden");
+    armBackTrap();
+}
+
+/* اعداد فارسی و لاتین */
+function toPersianNumber(number){
+    return String(number).replace(/\d/g,digit=>"۰۱۲۳۴۵۶۷۸۹"[digit]);
+}
+
+function toLatinNumber(str){
+    return String(str).replace(/[۰-۹]/g,d=>"0123456789"["۰۱۲۳۴۵۶۷۸۹".indexOf(d)]);
+}
+
+/* تبدیل تاریخ میلادی و شمسی (الگوریتم دقیق جلالی) */
+function div(a,b){
+    return Math.floor(a/b);
+}
+
+function gregorianToJalali(gy,gm,gd){
+    const g_d_m = [0,31,59,90,120,151,181,212,243,273,304,334];
+    let jy = (gy <= 1600) ? 0 : 979;
+    gy -= (gy <= 1600) ? 621 : 1600;
+    const gy2 = (gm > 2) ? (gy + 1) : gy;
+    let days = (365 * gy) + div(gy2 + 3, 4) - div(gy2 + 99, 100) + div(gy2 + 399, 400) - 80 + gd + g_d_m[gm - 1];
+    jy += 33 * div(days, 12053);
+    days %= 12053;
+    jy += 4 * div(days, 1461);
+    days %= 1461;
+    jy += div(days - 1, 365);
+    if(days > 365) days = (days - 1) % 365;
+    let jm, jd;
+    if(days < 186){
+        jm = 1 + div(days, 31);
+        jd = 1 + (days % 31);
+    }else{
+        jm = 7 + div(days - 186, 30);
+        jd = 1 + ((days - 186) % 30);
+    }
+    return {jy,jm,jd};
+}
+
+function jalaliToGregorian(jy,jm,jd){
+    jy += 1595;
+    let days = -355668 + (365 * jy) + (div(jy, 33) * 8) + div((jy % 33) + 3, 4) + jd;
+    if(jm < 7){
+        days += (jm - 1) * 31;
+    }else{
+        days += ((jm - 7) * 30) + 186;
+    }
+    let gy = 400 * div(days, 146097);
+    days %= 146097;
+    if(days > 36524){
+        days--;
+        gy += 100 * div(days, 36524);
+        days %= 36524;
+        if(days >= 365) days++;
+    }
+    gy += 4 * div(days, 1461);
+    days %= 1461;
+    if(days > 365){
+        gy += div(days - 1, 365);
+        days = (days - 1) % 365;
+    }
+    let gd = days + 1;
+    const sal_a = [0,31,(gy % 4 === 0 && gy % 100 !== 0) || (gy % 400 === 0) ? 29 : 28,31,30,31,30,31,31,30,31,30,31];
+    let gm;
+    for(gm = 1; gm <= 12 && gd > sal_a[gm]; gm++){
+        gd -= sal_a[gm];
+    }
+    return {gy,gm,gd};
+}
+
+function isJalaliLeap(jy){
+    const r = jy % 33;
+    return [1,5,9,13,17,22,26,30].includes(r);
+}
+
+function getJalaliMonthDays(jy,jm){
+    if(jm <= 6) return 31;
+    if(jm <= 11) return 30;
+    return isJalaliLeap(jy) ? 30 : 29;
+}
+
+const jalaliMonths = [
+    "فروردین","اردیبهشت","خرداد",
+    "تیر","مرداد","شهریور",
+    "مهر","آبان","آذر",
+    "دی","بهمن","اسفند"
+];
+
+const weekDays = ["یکشنبه","دوشنبه","سه‌شنبه","چهارشنبه","پنجشنبه","جمعه","شنبه"];
+const satToFriWeekDays = ["شنبه","یکشنبه","دوشنبه","سه‌شنبه","چهارشنبه","پنجشنبه","جمعه"];
+
+function getPersianWeekDayName(dateObj){
+    return weekDays[dateObj.getDay()];
+}
+
+function formatJalaliSlashDate(jy,jm,jd){
+    return toPersianNumber(`${jy}/${jm}/${jd}`);
+}
+
+function buildDateLabel(dateObj){
+    const j = gregorianToJalali(dateObj.getFullYear(), dateObj.getMonth()+1, dateObj.getDate());
+    const wd = getPersianWeekDayName(dateObj);
+    return `${wd} مورخ ${formatJalaliSlashDate(j.jy, j.jm, j.jd)}`;
+}
+
+/* تاریخ انتخاب‌شده (پیش‌فرض تاریخ سیستم) و تاریخ امروز */
+const systemToday = new Date();
+systemToday.setHours(0,0,0,0);
+
+let selectedDate = new Date(systemToday.getFullYear(), systemToday.getMonth(), systemToday.getDate());
+
+const initialJalali = gregorianToJalali(selectedDate.getFullYear(), selectedDate.getMonth()+1, selectedDate.getDate());
+let viewJalaliYear = initialJalali.jy;
+let viewJalaliMonth = initialJalali.jm;
+
+const dateBtn = document.getElementById("date");
+const dateTextEl = document.getElementById("dateText");
+const calendarPopup = document.getElementById("jalaliCalendarPopup");
+const monthSelect = document.getElementById("jalaliMonthSelect");
+const yearSelect = document.getElementById("jalaliYearSelect");
+const daysGrid = document.getElementById("jalaliDaysGrid");
+
+function updateDateDisplay(){
+    dateTextEl.innerText = buildDateLabel(selectedDate);
+}
+
+function initJalaliSelectors(){
+    monthSelect.innerHTML = "";
+    jalaliMonths.forEach((mName,idx)=>{
+        const opt = document.createElement("option");
+        opt.value = String(idx+1);
+        opt.innerText = toPersianNumber(idx+1) + " - " + mName;
+        monthSelect.appendChild(opt);
+    });
+
+    yearSelect.innerHTML = "";
+    for(let y = viewJalaliYear - 25; y <= viewJalaliYear + 25; y++){
+        const opt = document.createElement("option");
+        opt.value = String(y);
+        opt.innerText = toPersianNumber(y);
+        yearSelect.appendChild(opt);
+    }
+}
+
+function ensureYearInSelect(y){
+    const exists = Array.from(yearSelect.options).some(o => Number(o.value) === y);
+    if(!exists){
+        initJalaliSelectorsForCenter(y);
+    }
+}
+
+function initJalaliSelectorsForCenter(centerYear){
+    yearSelect.innerHTML = "";
+    for(let y = centerYear - 25; y <= centerYear + 25; y++){
+        const opt = document.createElement("option");
+        opt.value = String(y);
+        opt.innerText = toPersianNumber(y);
+        yearSelect.appendChild(opt);
+    }
+}
+
+function renderJalaliCalendar(){
+    ensureYearInSelect(viewJalaliYear);
+    monthSelect.value = String(viewJalaliMonth);
+    yearSelect.value = String(viewJalaliYear);
+
+    daysGrid.innerHTML = "";
+
+    const gFirst = jalaliToGregorian(viewJalaliYear, viewJalaliMonth, 1);
+    const firstDateObj = new Date(gFirst.gy, gFirst.gm - 1, gFirst.gd);
+    const startCol = satToFriWeekDays.indexOf(weekDays[firstDateObj.getDay()]);
+
+    const daysInMonth = getJalaliMonthDays(viewJalaliYear, viewJalaliMonth);
+
+    const todayJ = gregorianToJalali(systemToday.getFullYear(), systemToday.getMonth()+1, systemToday.getDate());
+    const selJ = gregorianToJalali(selectedDate.getFullYear(), selectedDate.getMonth()+1, selectedDate.getDate());
+
+    for(let i = 0; i < startCol; i++){
+        const emptyBtn = document.createElement("button");
+        emptyBtn.type = "button";
+        emptyBtn.className = "jalali-day-btn";
+        emptyBtn.disabled = true;
+        emptyBtn.innerText = "·";
+        daysGrid.appendChild(emptyBtn);
+    }
+
+    for(let d = 1; d <= daysInMonth; d++){
+        const dayBtn = document.createElement("button");
+        dayBtn.type = "button";
+        dayBtn.className = "jalali-day-btn";
+        dayBtn.innerText = toPersianNumber(d);
+
+        if(todayJ.jy === viewJalaliYear && todayJ.jm === viewJalaliMonth && todayJ.jd === d){
+            dayBtn.classList.add("is-today");
+        }
+        if(selJ.jy === viewJalaliYear && selJ.jm === viewJalaliMonth && selJ.jd === d){
+            dayBtn.classList.add("is-selected");
+        }
+
+        dayBtn.addEventListener("click",function(){
+            const g = jalaliToGregorian(viewJalaliYear, viewJalaliMonth, d);
+            selectedDate = new Date(g.gy, g.gm - 1, g.gd);
+            updateDateDisplay();
+            closeJalaliCalendar();
+        });
+
+        daysGrid.appendChild(dayBtn);
+    }
+}
+
+function openJalaliCalendar(){
+    const j = gregorianToJalali(selectedDate.getFullYear(), selectedDate.getMonth()+1, selectedDate.getDate());
+    viewJalaliYear = j.jy;
+    viewJalaliMonth = j.jm;
+    renderJalaliCalendar();
+    calendarPopup.classList.remove("hidden");
+    dateBtn.setAttribute("aria-expanded","true");
+}
+
+function closeJalaliCalendar(){
+    calendarPopup.classList.add("hidden");
+    dateBtn.setAttribute("aria-expanded","false");
+}
+
+function toggleJalaliCalendar(){
+    if(calendarPopup.classList.contains("hidden")){
+        openJalaliCalendar();
+    }else{
+        closeJalaliCalendar();
+    }
+}
+
+dateBtn.addEventListener("click",function(e){
+    e.stopPropagation();
+    toggleJalaliCalendar();
+});
+
+monthSelect.addEventListener("change",function(){
+    viewJalaliMonth = Number(this.value);
+    renderJalaliCalendar();
+});
+
+yearSelect.addEventListener("change",function(){
+    viewJalaliYear = Number(this.value);
+    renderJalaliCalendar();
+});
+
+document.getElementById("jalaliPrevMonth").addEventListener("click",function(e){
+    e.stopPropagation();
+    viewJalaliMonth--;
+    if(viewJalaliMonth < 1){
+        viewJalaliMonth = 12;
+        viewJalaliYear--;
+    }
+    renderJalaliCalendar();
+});
+
+document.getElementById("jalaliNextMonth").addEventListener("click",function(e){
+    e.stopPropagation();
+    viewJalaliMonth++;
+    if(viewJalaliMonth > 12){
+        viewJalaliMonth = 1;
+        viewJalaliYear++;
+    }
+    renderJalaliCalendar();
+});
+
+document.getElementById("jalaliTodayBtn").addEventListener("click",function(e){
+    e.stopPropagation();
+    selectedDate = new Date(systemToday.getFullYear(), systemToday.getMonth(), systemToday.getDate());
+    const j = gregorianToJalali(selectedDate.getFullYear(), selectedDate.getMonth()+1, selectedDate.getDate());
+    viewJalaliYear = j.jy;
+    viewJalaliMonth = j.jm;
+    updateDateDisplay();
+    closeJalaliCalendar();
+});
+
+document.getElementById("jalaliCloseBtn").addEventListener("click",function(e){
+    e.stopPropagation();
+    closeJalaliCalendar();
+});
+
+document.addEventListener("click",function(e){
+    if(!document.getElementById("datePickerWrapper").contains(e.target)){
+        closeJalaliCalendar();
+    }
+});
+
+document.addEventListener("keydown",function(e){
+    if(e.key === "Escape" && !calendarPopup.classList.contains("hidden")){
+        closeJalaliCalendar();
+    }
+});
+
+initJalaliSelectors();
+updateDateDisplay();
+
+/* خواندن امن اطلاعات */
+function readStorage(key,fallback){
+    try{
+        const value = localStorage.getItem(key);
+        if(value === null) return fallback;
+        return JSON.parse(value);
+    }catch(error){
+        return fallback;
+    }
+}
+
+/* کارهای روزانه */
+let tasks = readStorage("dailyTasks",null);
+
+if(!Array.isArray(tasks)){
+    tasks = [
+        {text:"مسواک زدن",done:false},
+        {text:"رفتن به سرکار",done:false},
+        {text:"واکس زدن کفش",done:false},
+        {text:"تماس با شخص خاص",done:false},
+        {text:"شستن ماشین",done:false},
+        {text:"ورزش کردن",done:false},
+        {text:"شنیدن پادکست",done:false},
+        {text:"آموزش شخصی",done:false}
+    ];
+    saveTasks();
+}
+
+tasks = tasks
+    .filter(t=>t&&typeof t.text==="string")
+    .map(t=>({text:t.text,done:t.done===true}));
+
+/* فهرست دائمی */
+let library = readStorage("dailyTaskLibrary",null);
+
+if(!Array.isArray(library)){
+    library = [];
+    tasks.forEach(task=>addToLibraryMemory(task.text));
+    saveLibrary();
+}else{
+    library = library
+        .filter(item=>typeof item==="string")
+        .map(item=>item.trim())
+        .filter(item=>item!=="");
+
+    tasks.forEach(task=>addToLibraryMemory(task.text));
+    saveLibrary();
+}
+
+/* ذخیره اطلاعات */
+function saveTasks(){
+    localStorage.setItem("dailyTasks",JSON.stringify(tasks));
+}
+
+function saveLibrary(){
+    localStorage.setItem("dailyTaskLibrary",JSON.stringify(library));
+}
+
+/* افزودن به حافظه فهرست */
+function addToLibraryMemory(value){
+    value = value.trim();
+    if(!value) return false;
+
+    const exists = library.some(
+        item=>item.toLocaleLowerCase("fa")===value.toLocaleLowerCase("fa")
+    );
+
+    if(exists) return false;
+
+    library.push(value);
+    return true;
+}
+
+function addToLibrary(value){
+    const added = addToLibraryMemory(value);
+
+    if(added){
+        saveLibrary();
+        showLibrary();
+    }
+
+    return added;
+}
+
+/* ساخت متن مرتب‌شده کارهای روزانه */
+function getFormattedDailyTasksText(){
+    const sortedTasks = [...tasks].sort((a,b)=>{
+        if(a.done===b.done) return 0;
+        return a.done ? -1 : 1;
+    });
+
+    return sortedTasks.map((task,index)=>{
+        const status = task.done ? "☑️ انجام‌شده" : "⬜ انجام‌نشده";
+        return toPersianNumber(index+1)+". "+task.text+" — "+status;
+    }).join("\n");
+}
+
+/* سؤال تأیید کپی کارهای روزانه */
+function askCopyDailyTasks(){
+    if(tasks.length===0) return;
+
+    const overlay = document.createElement("div");
+    overlay.className = "modal-overlay";
+    overlay.setAttribute("role","dialog");
+    overlay.setAttribute("aria-modal","true");
+
+    const card = document.createElement("div");
+    card.className = "modal-card";
+
+    const title = document.createElement("div");
+    title.className = "modal-title";
+    title.innerText = "تأیید کپی کارهای روزانه";
+
+    const message = document.createElement("div");
+    message.className = "modal-message";
+    message.innerText =
+        "آیا می‌خواهید همه کارهای روزانه همراه با وضعیت انجام کپی شوند؟";
+
+    const actions = document.createElement("div");
+    actions.className = "modal-actions";
+
+    const yesButton = document.createElement("button");
+    yesButton.type = "button";
+    yesButton.className = "confirm-btn";
+    yesButton.innerText = "بله، کپی شود";
+
+    const noButton = document.createElement("button");
+    noButton.type = "button";
+    noButton.className = "modal-cancel";
+    noButton.innerText = "خیر، انصراف";
+
+    noButton.addEventListener("click",function(){
+        overlay.remove();
+    });
+
+    yesButton.addEventListener("click",async function(){
+        overlay.remove();
+        await copyDailyTasks();
+    });
+
+    actions.append(yesButton,noButton);
+    card.append(title,message,actions);
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+
+    noButton.focus();
+}
+
+/* کپی همه کارهای روزانه همراه با وضعیت انجام؛ بدون پیام پس از کپی */
+async function copyDailyTasks(){
+    if(tasks.length===0) return;
+
+    const copyText = getFormattedDailyTasksText();
+
+    try{
+        if(navigator.clipboard && window.isSecureContext){
+            await navigator.clipboard.writeText(copyText);
+            return;
+        }
+    }catch(error){
+        /* ادامه با روش جایگزین */
+    }
+
+    const textarea = document.createElement("textarea");
+    textarea.value = copyText;
+    textarea.setAttribute("readonly","");
+    textarea.style.position = "fixed";
+    textarea.style.left = "-10000px";
+    textarea.style.top = "0";
+    textarea.style.opacity = "0";
+
+    document.body.appendChild(textarea);
+    textarea.focus();
+    textarea.select();
+    textarea.setSelectionRange(0,textarea.value.length);
+
+    try{
+        document.execCommand("copy");
+    }catch(error){
+        /* بدون نمایش پیام */
+    }
+
+    textarea.remove();
+}
+
+/* قالب تاریخ و ساعت محلی YYYYMMDDTHHMMSS برای بازه ۰۰:۳۰ تا ۰۰:۴۵ */
+function formatGoogleCalendarDateTime(dateObj, hours, minutes, seconds = 0){
+    const pad = n => String(n).padStart(2,"0");
+    return (
+        `${dateObj.getFullYear()}${pad(dateObj.getMonth()+1)}${pad(dateObj.getDate())}` +
+        `T${pad(hours)}${pad(minutes)}${pad(seconds)}`
+    );
+}
+
+/* سؤال تأیید بردن به گوگل کلندر */
+function askOpenGoogleCalendar(){
+    if(tasks.length===0) return;
+
+    const targetLabel = buildDateLabel(selectedDate);
+
+    const overlay = document.createElement("div");
+    overlay.className = "modal-overlay";
+    overlay.setAttribute("role","dialog");
+    overlay.setAttribute("aria-modal","true");
+
+    const card = document.createElement("div");
+    card.className = "modal-card";
+
+    const title = document.createElement("div");
+    title.className = "modal-title";
+    title.innerText = "بردن به گوگل کلندر";
+
+    const message = document.createElement("div");
+    message.className = "modal-message";
+    message.innerText =
+        `صفحه ساخت رویداد در گوگل کلندر با تاریخ «${targetLabel}» و بازه ۰۰:۳۰ تا ۰۰:۴۵ باز شود؟\n(در گوگل کلندر می‌توانید تقویم «شخصی» را انتخاب کنید.)`;
+
+    const actions = document.createElement("div");
+    actions.className = "modal-actions";
+
+    const yesButton = document.createElement("button");
+    yesButton.type = "button";
+    yesButton.className = "save-btn";
+    yesButton.innerText = "بله، باز شود";
+
+    const noButton = document.createElement("button");
+    noButton.type = "button";
+    noButton.className = "modal-cancel";
+    noButton.innerText = "خیر، انصراف";
+
+    noButton.addEventListener("click",function(){
+        overlay.remove();
+    });
+
+    yesButton.addEventListener("click",function(){
+        overlay.remove();
+        openInGoogleCalendar();
+    });
+
+    actions.append(yesButton,noButton);
+    card.append(title,message,actions);
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+
+    noButton.focus();
+}
+
+/* باز کردن صفحه ساخت رویداد گوگل کلندر با تاریخ انتخاب‌شده و بازه ۰۰:۳۰ تا ۰۰:۴۵ */
+function openInGoogleCalendar(){
+    if(tasks.length===0) return;
+
+    const baseDate = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate());
+    const startParam = formatGoogleCalendarDateTime(baseDate, 0, 30, 0);
+    const endParam   = formatGoogleCalendarDateTime(baseDate, 0, 45, 0);
+    const datesParam = `${startParam}/${endParam}`;
+
+    const eventTitle = "کارهای روزانه " + buildDateLabel(baseDate);
+    const eventDetails = getFormattedDailyTasksText();
+
+    const url = "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+        "&text=" + encodeURIComponent(eventTitle) +
+        "&details=" + encodeURIComponent(eventDetails) +
+        "&dates=" + encodeURIComponent(datesParam);
+
+    window.open(url, "_blank", "noopener,noreferrer");
+}
+
+/* بررسی اینکه آیا متغیر تاریخ روزانه (selectedDate) برابر با امروز است یا خیر */
+function isSelectedDateToday(){
+    const todayCheck = new Date();
+    todayCheck.setHours(0,0,0,0);
+    return (
+        selectedDate.getFullYear() === todayCheck.getFullYear() &&
+        selectedDate.getMonth() === todayCheck.getMonth() &&
+        selectedDate.getDate() === todayCheck.getDate()
+    );
+}
+
+/* نام فایل پشتیبان روزانه بر اساس متغیر تاریخ روزانه (selectedDate) */
+function getDailyBackupFilename(){
+    const j = gregorianToJalali(selectedDate.getFullYear(), selectedDate.getMonth()+1, selectedDate.getDate());
+    const pad = n => String(n).padStart(2,"0");
+    const jalaliPart = `${j.jy}-${pad(j.jm)}-${pad(j.jd)}`;
+
+    if(isSelectedDateToday()){
+        const now = new Date();
+        const timePart = `${pad(now.getHours())}-${pad(now.getMinutes())}`;
+        return `day-${jalaliPart}-${timePart}.json`;
+    }
+
+    return `day-${jalaliPart}.json`;
+}
+
+/* پنجره انتخاب پشتیبان‌گیری یا بازیابی ردیف‌های متغیر روزانه */
+function openDailyBackupRestoreDialog(){
+    const overlay = document.createElement("div");
+    overlay.className = "modal-overlay";
+    overlay.setAttribute("role","dialog");
+    overlay.setAttribute("aria-modal","true");
+
+    const card = document.createElement("div");
+    card.className = "modal-card";
+
+    const title = document.createElement("div");
+    title.className = "modal-title";
+    title.innerText = "پشتیبان و بازیابی کارهای روزانه";
+
+    const message = document.createElement("div");
+    message.className = "modal-message";
+    message.innerText =
+        "ردیف‌های متغیر کارهای روزانه همراه با وضعیت تیک خورده و تیک نخورده ذخیره یا بازیابی می‌شوند.\n(مکان ذخیره یا انتخاب فایل را خودتان تعیین می‌کنید.)";
+
+    const actions = document.createElement("div");
+    actions.className = "modal-actions-vertical";
+
+    const backupBtn = document.createElement("button");
+    backupBtn.type = "button";
+    backupBtn.className = "backup-btn";
+    backupBtn.innerText = "⬇️ پشتیبان‌گیری (انتخاب مسیر و ذخیره)";
+
+    const restoreBtn = document.createElement("button");
+    restoreBtn.type = "button";
+    restoreBtn.className = "restore-btn";
+    restoreBtn.innerText = "⬆️ بازیابی (انتخاب فایل از مسیر دلخواه)";
+
+    const cancelBtn = document.createElement("button");
+    cancelBtn.type = "button";
+    cancelBtn.className = "modal-cancel";
+    cancelBtn.innerText = "انصراف";
+
+    backupBtn.addEventListener("click",async function(){
+        overlay.remove();
+        await backupDailyTasks();
+    });
+
+    restoreBtn.addEventListener("click",async function(){
+        overlay.remove();
+        await requestDailyTasksRestore();
+    });
+
+    cancelBtn.addEventListener("click",function(){
+        overlay.remove();
+    });
+
+    overlay.addEventListener("click",function(e){
+        if(e.target === overlay) overlay.remove();
+    });
+
+    actions.append(backupBtn,restoreBtn,cancelBtn);
+    card.append(title,message,actions);
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+
+    backupBtn.focus();
+}
+
+/* پشتیبان‌گیری ردیف‌های متغیر روزانه (تیک خورده و تیک نخورده) با انتخاب مسیر توسط کاربر */
+async function backupDailyTasks(){
+    const filename = getDailyBackupFilename();
+    const backupData = {
+        app:"dailyTasks",
+        version:1,
+        createdAt:new Date().toISOString(),
+        selectedDate:selectedDate.toISOString(),
+        tasks:tasks.map(t=>({text:t.text,done:t.done===true}))
+    };
+
+    const json = JSON.stringify(backupData,null,2);
+    const blob = new Blob([json],{type:"application/json;charset=utf-8"});
+
+    if(typeof window.showSaveFilePicker === "function"){
+        try{
+            const handle = await window.showSaveFilePicker({
+                suggestedName:filename,
+                types:[{
+                    description:"فایل پشتیبان کارهای روزانه (JSON)",
+                    accept:{"application/json":[".json"]}
+                }]
+            });
+            const writable = await handle.createWritable();
+            await writable.write(blob);
+            await writable.close();
+            return;
+        }catch(error){
+            if(error && error.name === "AbortError") return;
+        }
+    }
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+
+/* انتخاب فایل پشتیبان روزانه از مسیر دلخواه کاربر */
+async function requestDailyTasksRestore(){
+    if(typeof window.showOpenFilePicker === "function"){
+        try{
+            const [fileHandle] = await window.showOpenFilePicker({
+                multiple:false,
+                types:[{
+                    description:"فایل پشتیبان کارهای روزانه (JSON)",
+                    accept:{"application/json":[".json"]}
+                }]
+            });
+            if(!fileHandle) return;
+            const file = await fileHandle.getFile();
+            await processDailyRestoreFile(file);
+            return;
+        }catch(error){
+            if(error && error.name === "AbortError") return;
+        }
+    }
+
+    const input = document.getElementById("dailyBackupFile");
+    input.value = "";
+    input.click();
+}
+
+document.getElementById("dailyBackupFile").addEventListener("change",async function(event){
+    const file = event.target.files && event.target.files[0];
+    if(!file) return;
+    await processDailyRestoreFile(file);
+    event.target.value = "";
+});
+
+async function processDailyRestoreFile(file){
+    if(file.size > 10*1024*1024){
+        return;
+    }
+
+    try{
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        let restoredList = null;
+
+        if(parsed && parsed.app === "dailyTasks" && Array.isArray(parsed.tasks)){
+            restoredList = parsed.tasks;
+        }else if(Array.isArray(parsed)){
+            restoredList = parsed;
+        }else{
+            throw new Error("فرمت فایل معتبر نیست");
+        }
+
+        const validTasks = restoredList
+            .filter(item => item && typeof item.text === "string" && item.text.trim() !== "")
+            .map(item => ({
+                text: item.text.trim(),
+                done: item.done === true
+            }));
+
+        tasks = validTasks;
+
+        if(parsed && typeof parsed.selectedDate === "string"){
+            const d = new Date(parsed.selectedDate);
+            if(!isNaN(d.getTime())){
+                d.setHours(0,0,0,0);
+                selectedDate = d;
+                updateDateDisplay();
+            }
+        }
+
+        saveTasks();
+        showTasks();
+    }catch(error){
+        /* بدون نمایش الرت */
+    }
+}
+
+/* تاریخ شمسی برای نام فایل فهرست دائمی */
+function getPersianBackupDate(){
+    const parts = new Intl.DateTimeFormat("fa-IR-u-ca-persian",{
+        year:"numeric",
+        month:"2-digit",
+        day:"2-digit"
+    }).formatToParts(new Date());
+
+    const values = {};
+
+    parts.forEach(part=>{
+        if(part.type!=="literal") values[part.type]=part.value;
+    });
+
+    return values.year+"-"+values.month+"-"+values.day;
+}
+
+/* پشتیبان‌گیری فقط از فهرست دائمی */
+async function backupLibrary(){
+    if(!confirm(
+        "آیا می‌خواهی از فهرست آیتم‌های دائمی پشتیبان بگیری؟\n\n"+
+        "کارهای روزانه و تیک‌های آن‌ها تغییر نمی‌کنند."
+    )){
+        return;
+    }
+
+    const backupData = {
+        app:"dailyTaskLibrary",
+        version:1,
+        createdAt:new Date().toISOString(),
+        items:library
+    };
+
+    const filename =
+        "پشتیبان-فهرست-آیتم‌های-دائمی-"+getPersianBackupDate()+".json";
+
+    const json = JSON.stringify(backupData,null,2);
+    const blob = new Blob([json],{type:"application/json;charset=utf-8"});
+
+    if(typeof window.showSaveFilePicker==="function"){
+        try{
+            const handle = await window.showSaveFilePicker({
+                suggestedName:filename,
+                types:[{
+                    description:"فایل پشتیبان JSON",
+                    accept:{"application/json":[".json"]}
+                }]
+            });
+
+            const writable = await handle.createWritable();
+            await writable.write(blob);
+            await writable.close();
+            return;
+        }catch(error){
+            if(error.name==="AbortError") return;
+        }
+    }
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+
+/* تأیید پیش از بازیابی فهرست دائمی */
+function requestLibraryRestore(){
+    if(!confirm(
+        "آیا می‌خواهی فهرست آیتم‌های دائمی را از فایل پشتیبان بازیابی کنی؟\n\n"+
+        "آیتم‌های موجود حذف نمی‌شوند و آیتم‌های جدید اضافه می‌شوند.\n"+
+        "موارد تکراری دوباره اضافه نمی‌شوند.\n"+
+        "کارهای روزانه و تیک‌هایشان تغییر نمی‌کنند.\n\n"+
+        "برای ادامه، فایل پشتیبان را انتخاب کن."
+    )){
+        return;
+    }
+
+    const input = document.getElementById("libraryBackupFile");
+    input.value = "";
+    input.click();
+}
+
+/* بازیابی فایل پشتیبان فهرست دائمی */
+document.getElementById("libraryBackupFile").addEventListener("change",function(event){
+    const file = event.target.files && event.target.files[0];
+    if(!file) return;
+
+    if(file.size > 10*1024*1024){
+        alert("حجم فایل بیش از ۱۰ مگابایت است.");
+        event.target.value = "";
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function(){
+        try{
+            const parsed = JSON.parse(reader.result);
+            let items;
+
+            if(parsed && parsed.app==="dailyTaskLibrary" && Array.isArray(parsed.items)){
+                items = parsed.items;
+            }else if(Array.isArray(parsed)){
+                items = parsed;
+            }else{
+                throw new Error("فرمت فایل معتبر نیست");
+            }
+
+            if(!items.every(item=>typeof item==="string")){
+                throw new Error("ساختار آیتم‌ها معتبر نیست");
+            }
+
+            items.forEach(item=>{
+                const value = item.trim();
+                if(value) addToLibraryMemory(value);
+            });
+
+            saveLibrary();
+            showLibrary();
+        }catch(error){
+            alert("فایل انتخاب‌شده معتبر نیست.\nلطفاً فایل پشتیبان فهرست دائمی را انتخاب کن.");
+        }finally{
+            event.target.value = "";
+        }
+    };
+
+    reader.onerror = function(){
+        alert("خواندن فایل با مشکل روبه‌رو شد.");
+        event.target.value = "";
+    };
+
+    reader.readAsText(file,"UTF-8");
+});
+
+/* مرتب‌سازی کارها */
+function sortTasks(){
+    tasks.sort((a,b)=>{
+        if(a.done===b.done) return 0;
+        return a.done ? -1 : 1;
+    });
+}
+
+/* نمایش کارهای روزانه */
+function showTasks(){
+    const list = document.getElementById("taskList");
+    list.innerHTML = "";
+    sortTasks();
+
+    tasks.forEach((task,index)=>{
+        const wrapper = document.createElement("div");
+        wrapper.style.width = "100%";
+
+        const row = document.createElement("div");
+        row.className = "task-row";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "task-checkbox";
+        checkbox.checked = task.done;
+
+        checkbox.addEventListener("change",function(){
+            task.done = checkbox.checked;
+            saveTasks();
+            showTasks();
+        });
+
+        const copyContent = document.createElement("span");
+        copyContent.className = "copy-content";
+
+        const number = document.createElement("span");
+        number.innerText = toPersianNumber(index+1)+". ";
+
+        const text = document.createElement("span");
+        text.className = "task-text";
+        text.innerText = task.text;
+
+        const doneMark = document.createElement("span");
+        doneMark.className = "copy-mark";
+
+        if(task.done){
+            doneMark.innerText = "■";
+        }else{
+            doneMark.classList.add("empty");
+        }
+
+        copyContent.append(number,text,doneMark);
+
+        const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.className = "control-btn edit-btn";
+        editButton.innerText = "✏️";
+        editButton.title = "ویرایش کار روزانه";
+
+        editButton.addEventListener("click",function(e){
+            e.stopPropagation();
+            startEdit(task,wrapper);
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "control-btn delete-btn";
+        deleteButton.innerText = "🗑️";
+        deleteButton.title = "حذف کار روزانه";
+
+        deleteButton.addEventListener("click",function(e){
+            e.stopPropagation();
+            showDeleteConfirm(task,wrapper);
+        });
+
+        row.append(checkbox,copyContent,editButton,deleteButton);
+
+        const divider = document.createElement("div");
+        divider.className = "task-divider";
+
+        wrapper.append(row,divider);
+        list.appendChild(wrapper);
+    });
+}
+
+/* نمایش فهرست دائمی و جستجو */
+function showLibrary(){
+    const list = document.getElementById("libraryList");
+    const searchTerm = document.getElementById("librarySearch")
+        .value.trim().toLocaleLowerCase("fa");
+
+    list.innerHTML = "";
+
+    const sortedLibrary = [...library].sort((a,b)=>a.localeCompare(b,"fa"));
+
+    const filteredLibrary = sortedLibrary.filter(item=>
+        item.toLocaleLowerCase("fa").includes(searchTerm)
+    );
+
+    if(filteredLibrary.length===0){
+        const empty = document.createElement("div");
+        empty.className = "empty-library";
+        empty.innerText = library.length===0
+            ? "هنوز آیتمی ذخیره نشده است."
+            : "آیتمی با این عبارت پیدا نشد.";
+
+        list.appendChild(empty);
+        return;
+    }
+
+    filteredLibrary.forEach((item,idx)=>{
+        const row = document.createElement("div");
+        row.className = "library-item";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.value = item;
+        checkbox.id = "library-item-"+idx;
+
+        const label = document.createElement("label");
+        label.htmlFor = checkbox.id;
+        label.innerText = item;
+
+        const textBox = document.createElement("div");
+        textBox.className = "library-item-text";
+        textBox.appendChild(label);
+
+        const buttons = document.createElement("div");
+        buttons.className = "library-item-buttons";
+
+        const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.className = "library-edit-btn";
+        editButton.innerText = "✏️";
+        editButton.title = "ویرایش این آیتم";
+
+        editButton.addEventListener("click",function(){
+            openLibraryEdit(item);
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "library-delete-btn";
+        deleteButton.innerText = "🗑️";
+        deleteButton.title = "حذف این آیتم";
+
+        deleteButton.addEventListener("click",function(){
+            showLibraryDeleteConfirm(item);
+        });
+
+        buttons.append(editButton,deleteButton);
+        row.append(checkbox,textBox,buttons);
+        list.appendChild(row);
+    });
+}
+
+document.getElementById("librarySearch").addEventListener("input",showLibrary);
+
+/* بازکردن کادر ویرایش مستقل زیر فهرست */
+let editingLibraryValue = null;
+
+function openLibraryEdit(oldValue){
+    editingLibraryValue = oldValue;
+
+    const panel = document.getElementById("libraryEditPanel");
+    const input = document.getElementById("libraryEditInput");
+
+    input.value = oldValue;
+    panel.classList.remove("hidden");
+
+    input.focus();
+    input.select();
+
+    panel.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+/* لغو ویرایش؛ هیچ تغییری ذخیره نمی‌شود */
+function cancelLibraryEdit(){
+    editingLibraryValue = null;
+
+    document.getElementById("libraryEditInput").value = "";
+    document.getElementById("libraryEditPanel").classList.add("hidden");
+}
+
+/* ذخیره ویرایش فقط پس از تأیید کاربر */
+function saveLibraryEdit(){
+    if(editingLibraryValue===null) return;
+
+    const input = document.getElementById("libraryEditInput");
+    const newValue = input.value.trim();
+
+    if(newValue===""){
+        alert("نام آیتم نمی‌تواند خالی باشد.");
+        input.focus();
+        return;
+    }
+
+    const index = library.indexOf(editingLibraryValue);
+
+    if(index===-1){
+        alert("این آیتم دیگر در فهرست دائمی وجود ندارد.");
+        cancelLibraryEdit();
+        showLibrary();
+        return;
+    }
+
+    const duplicate = library.some((item,itemIndex)=>
+        itemIndex!==index &&
+        item.toLocaleLowerCase("fa")===newValue.toLocaleLowerCase("fa")
+    );
+
+    if(duplicate){
+        alert("این آیتم از قبل در فهرست دائمی وجود دارد.");
+        input.focus();
+        input.select();
+        return;
+    }
+
+    library[index] = newValue;
+
+    saveLibrary();
+    cancelLibraryEdit();
+    showLibrary();
+}
+
+document.getElementById("libraryEditInput").addEventListener("keydown",function(e){
+    if(e.key==="Enter") saveLibraryEdit();
+    if(e.key==="Escape") cancelLibraryEdit();
+});
+
+/* انتخاب یا لغو انتخاب آیتم‌های قابل مشاهده */
+function selectAllLibrary(checked){
+    document.querySelectorAll("#libraryList input[type=checkbox]")
+        .forEach(checkbox=>{
+            checkbox.checked = checked;
+        });
+}
+
+/* افزودن آیتم‌های انتخاب‌شده بدون تکرار */
+function addSelectedTasks(){
+    const selected = Array.from(
+        document.querySelectorAll("#libraryList input[type=checkbox]:checked")
+    ).map(checkbox=>checkbox.value);
+
+    if(selected.length===0){
+        alert("لطفاً ابتدا حداقل یک آیتم را انتخاب کن.");
+        return;
+    }
+
+    let addedCount = 0;
+    let duplicateCount = 0;
+
+    selected.forEach(value=>{
+        const duplicate = tasks.some(task =>
+            task.text.trim().toLocaleLowerCase("fa") ===
+            value.trim().toLocaleLowerCase("fa")
+        );
+
+        if(duplicate){
+            duplicateCount++;
+        }else{
+            tasks.push({text:value,done:false});
+            addedCount++;
+        }
+    });
+
+    saveTasks();
+    showTasks();
+    selectAllLibrary(false);
+
+    if(duplicateCount>0){
+        alert(
+            addedCount + " کار جدید اضافه شد.\n" +
+            duplicateCount + " کار تکراری اضافه نشد."
+        );
+    }
+}
+
+/* افزودن دستی کار جدید؛ جلوگیری از تکرار */
+function addTask(){
+    const input = document.getElementById("taskInput");
+    const value = input.value.trim();
+
+    if(value==="") return;
+
+    const duplicate = tasks.some(task =>
+        task.text.trim().toLocaleLowerCase("fa") ===
+        value.toLocaleLowerCase("fa")
+    );
+
+    if(duplicate){
+        alert("این کار قبلاً در کارهای روزانه وجود دارد.");
+        input.focus();
+        input.select();
+        return;
+    }
+
+    addToLibrary(value);
+    tasks.push({text:value,done:false});
+
+    saveTasks();
+    showTasks();
+
+    input.value = "";
+    input.focus();
+}
+
+document.getElementById("taskInput").addEventListener("keydown",function(e){
+    if(e.key==="Enter") addTask();
+});
+
+/* ویرایش کار روزانه */
+function startEdit(task,wrapper){
+    if(!wrapper) return;
+
+    const row = wrapper.querySelector(".task-row");
+    row.innerHTML = "";
+
+    const editBox = document.createElement("div");
+    editBox.className = "edit-box";
+
+    const input = document.createElement("input");
+    input.className = "edit-input";
+    input.value = task.text;
+
+    const saveButton = document.createElement("button");
+    saveButton.type = "button";
+    saveButton.className = "save-btn";
+    saveButton.innerText = "✓ ذخیره";
+
+    const cancelButton = document.createElement("button");
+    cancelButton.type = "button";
+    cancelButton.className = "cancel-btn";
+    cancelButton.innerText = "✕ لغو";
+
+    saveButton.addEventListener("click",function(){
+        const newText = input.value.trim();
+        if(newText===""){
+            alert("متن کار نمی‌تواند خالی باشد.");
+            input.focus();
+            return;
+        }
+
+        const duplicate = tasks.some(t =>
+            t !== task &&
+            t.text.trim().toLocaleLowerCase("fa") === newText.toLocaleLowerCase("fa")
+        );
+
+        if(duplicate){
+            alert("این کار قبلاً در کارهای روزانه وجود دارد.");
+            input.focus();
+            input.select();
+            return;
+        }
+
+        task.text = newText;
+        addToLibrary(newText);
+        saveTasks();
+        showTasks();
+    });
+
+    cancelButton.addEventListener("click",showTasks);
+
+    input.addEventListener("keydown",function(e){
+        if(e.key==="Enter") saveButton.click();
+        if(e.key==="Escape") cancelButton.click();
+    });
+
+    editBox.append(input,saveButton,cancelButton);
+    row.appendChild(editBox);
+    input.focus();
+}
+
+/* تأیید حذف کار روزانه */
+function showDeleteConfirm(task,wrapper){
+    if(wrapper.querySelector(".delete-confirm")) return;
+
+    const confirmBox = document.createElement("div");
+    confirmBox.className = "delete-confirm";
+
+    const text = document.createElement("div");
+    text.className = "delete-confirm-text";
+    text.innerText = "آیا این کار از لیست روزانه حذف شود؟";
+
+    const yesButton = document.createElement("button");
+    yesButton.type = "button";
+    yesButton.className = "confirm-btn";
+    yesButton.innerText = "بله، حذف شود";
+
+    const noButton = document.createElement("button");
+    noButton.type = "button";
+    noButton.className = "reject-btn";
+    noButton.innerText = "خیر";
+
+    yesButton.addEventListener("click",function(){
+        tasks = tasks.filter(t => t !== task);
+        saveTasks();
+        showTasks();
+    });
+
+    noButton.addEventListener("click",function(){
+        confirmBox.remove();
+    });
+
+    confirmBox.append(text,yesButton,noButton);
+    wrapper.appendChild(confirmBox);
+}
+
+/* تأیید حذف یک آیتم دائمی */
+let pendingLibraryDeleteValue = null;
+
+const libraryDeleteModal = document.getElementById("libraryDeleteModal");
+const modalItemName = document.getElementById("modalItemName");
+
+function showLibraryDeleteConfirm(item){
+    pendingLibraryDeleteValue = item;
+    modalItemName.innerText = "«"+item+"»";
+    libraryDeleteModal.classList.remove("hidden");
+}
+
+function closeLibraryDeleteModal(){
+    pendingLibraryDeleteValue = null;
+    libraryDeleteModal.classList.add("hidden");
+}
+
+document.getElementById("confirmLibraryDelete").addEventListener("click",function(){
+    if(pendingLibraryDeleteValue===null) return;
+
+    const value = pendingLibraryDeleteValue;
+    const index = library.indexOf(value);
+
+    if(index!==-1){
+        library.splice(index,1);
+        saveLibrary();
+
+        if(editingLibraryValue===value){
+            cancelLibraryEdit();
+        }
+    }
+
+    closeLibraryDeleteModal();
+    showLibrary();
+});
+
+document.getElementById("cancelLibraryDelete")
+    .addEventListener("click",closeLibraryDeleteModal);
+
+libraryDeleteModal.addEventListener("click",function(e){
+    if(e.target===libraryDeleteModal) closeLibraryDeleteModal();
+});
+
+document.addEventListener("keydown",function(e){
+    if(e.key==="Escape" && !libraryDeleteModal.classList.contains("hidden")){
+        closeLibraryDeleteModal();
+    }
+});
+
+/* اجرای اولیه */
+showTasks();
+showLibrary();
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => {
+        console.log("PWA فعال شد");
+      })
+      .catch((error) => {
+        console.error("خطا در فعال‌سازی PWA:", error);
+      });
+  });
+}
+</script>
+
+  
+  
+</body>
+</html>
