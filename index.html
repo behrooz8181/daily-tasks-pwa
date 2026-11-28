@@ -18,7 +18,6 @@ h1{text-align:center;margin-top:0;font-size:23px}
 .bottom-exit-box{margin-top:16px;padding-top:14px;border-top:1px solid #eee;display:flex;justify-content:center}
 .exit-btn{width:100%;max-width:260px;border:none;background:#fbe9e7;color:#c62828;padding:12px 16px;border-radius:10px;font-size:14px;font-weight:bold;white-space:nowrap}
 .exit-btn:hover{background:#ffccbc}
-.hidden{display:none!important}
 
 .date-picker-wrapper{position:relative;margin-bottom:20px;display:flex;justify-content:center}
 .date-field-btn{position:relative;width:100%;max-width:360px;background:#f7fbff;border:1px solid #c5d9ee;color:#333;padding:10px 36px;border-radius:10px;font-family:Tahoma,Arial,sans-serif;font-size:14px;font-weight:bold;display:flex;align-items:center;justify-content:center;text-align:center;transition:border-color .15s,background .15s}
@@ -111,8 +110,8 @@ button{touch-action:manipulation;cursor:pointer}
 .delete-confirm{background:#fff3f3;border:1px solid #f0b0b0;border-radius:8px;padding:10px;margin-top:5px;text-align:center;width:100%}
 .delete-confirm-text{margin-bottom:8px;font-size:14px;line-height:1.9}
 
-.modal-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.48)}
-.modal-card{width:100%;max-width:360px;background:white;border-radius:18px;padding:23px 18px 18px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.25);animation:modalAppear .18s ease-out}
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.52)}
+.modal-card{width:100%;max-width:360px;background:white;border-radius:18px;padding:23px 18px 18px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.28);animation:modalAppear .18s ease-out}
 .modal-icon{width:60px;height:60px;margin:0 auto 12px;border-radius:50%;background:#fff0f0;display:flex;align-items:center;justify-content:center;font-size:29px}
 .modal-title{font-size:18px;font-weight:bold;margin-bottom:12px;color:#333}
 .modal-message{font-size:14px;line-height:2;color:#555;overflow-wrap:anywhere;margin-bottom:20px}
@@ -160,7 +159,7 @@ h1{font-size:20px}
             <span class="date-field-icon">🗓️</span>
         </button>
 
-        <div id="jalaliCalendarPopup" class="jalali-calendar-popup hidden" role="dialog" aria-label="تقویم شمسی">
+        <div id="jalaliCalendarPopup" class="jalali-calendar-popup" style="display:none" role="dialog" aria-label="تقویم شمسی">
             <div class="jalali-cal-header">
                 <button type="button" id="jalaliPrevMonth" class="jalali-cal-nav-btn" title="ماه قبل">›</button>
                 <div class="jalali-cal-selects">
@@ -226,7 +225,7 @@ h1{font-size:20px}
 
         <div id="libraryList" class="library-list"></div>
 
-        <div id="libraryEditPanel" class="library-edit-panel hidden">
+        <div id="libraryEditPanel" class="library-edit-panel" style="display:none">
             <div class="library-edit-title">✏️ ویرایش آیتم دائمی</div>
             <input
                 type="text"
@@ -260,26 +259,11 @@ h1{font-size:20px}
     </div>
 </div>
 
-<div id="exitedScreen" class="exited-screen hidden">
+<div id="exitedScreen" class="exited-screen" style="display:none">
     <div style="font-size:36px;margin-bottom:10px">👋</div>
     <h2 style="margin-top:0">از برنامه خارج شدید</h2>
     <p>اطلاعات و کارهای شما در حافظه ذخیره شده‌اند. اگر دوباره خواستید وارد شوید، روی دکمه زیر بزنید.</p>
     <button type="button" class="main-btn" onclick="reopenApp()">بازگشت به برنامه</button>
-</div>
-
-<div id="libraryDeleteModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-card">
-        <div class="modal-icon">🗑️</div>
-        <div id="modalTitle" class="modal-title">تأیید حذف آیتم</div>
-        <div class="modal-message">
-            آیا مطمئن هستی که می‌خواهی این آیتم را از فهرست دائمی حذف کنی؟
-            <br><strong id="modalItemName"></strong>
-        </div>
-        <div class="modal-actions">
-            <button type="button" id="confirmLibraryDelete" class="confirm-btn">بله، حذف شود</button>
-            <button type="button" id="cancelLibraryDelete" class="modal-cancel">خیر، انصراف</button>
-        </div>
-    </div>
 </div>
 
 <script>
@@ -359,8 +343,6 @@ function askExitApp(){
     card.append(title,message,actions);
     overlay.appendChild(card);
     document.body.appendChild(overlay);
-
-    noButton.focus();
 }
 
 function performExit(){
@@ -369,8 +351,8 @@ function performExit(){
 
     const appEl = document.getElementById("appContainer");
     const exitedEl = document.getElementById("exitedScreen");
-    if(appEl) appEl.classList.add("hidden");
-    if(exitedEl) exitedEl.classList.remove("hidden");
+    if(appEl) appEl.style.display = "none";
+    if(exitedEl) exitedEl.style.display = "block";
 
     try{
         window.close();
@@ -381,17 +363,13 @@ function reopenApp(){
     isAppExited = false;
     allowUnloadWithoutPrompt = false;
     exitModalOpen = false;
-    document.getElementById("exitedScreen").classList.add("hidden");
-    document.getElementById("appContainer").classList.remove("hidden");
+    document.getElementById("exitedScreen").style.display = "none";
+    document.getElementById("appContainer").style.display = "block";
     armBackTrap();
 }
 
 function toPersianNumber(number){
     return String(number).replace(/\d/g,digit=>"۰۱۲۳۴۵۶۷۸۹"[digit]);
-}
-
-function toLatinNumber(str){
-    return String(str).replace(/[۰-۹]/g,d=>"0123456789"["۰۱۲۳۴۵۶۷۸۹".indexOf(d)]);
 }
 
 function div(a,b){
@@ -516,13 +494,7 @@ function initJalaliSelectors(){
         monthSelect.appendChild(opt);
     });
 
-    yearSelect.innerHTML = "";
-    for(let y = viewJalaliYear - 25; y <= viewJalaliYear + 25; y++){
-        const opt = document.createElement("option");
-        opt.value = String(y);
-        opt.innerText = toPersianNumber(y);
-        yearSelect.appendChild(opt);
-    }
+    initJalaliSelectorsForCenter(viewJalaliYear);
 }
 
 function ensureYearInSelect(y){
@@ -596,17 +568,17 @@ function openJalaliCalendar(){
     viewJalaliYear = j.jy;
     viewJalaliMonth = j.jm;
     renderJalaliCalendar();
-    calendarPopup.classList.remove("hidden");
+    calendarPopup.style.display = "block";
     dateBtn.setAttribute("aria-expanded","true");
 }
 
 function closeJalaliCalendar(){
-    calendarPopup.classList.add("hidden");
+    calendarPopup.style.display = "none";
     dateBtn.setAttribute("aria-expanded","false");
 }
 
 function toggleJalaliCalendar(){
-    if(calendarPopup.classList.contains("hidden")){
+    if(calendarPopup.style.display === "none" || calendarPopup.style.display === ""){
         openJalaliCalendar();
     }else{
         closeJalaliCalendar();
@@ -665,12 +637,6 @@ document.getElementById("jalaliCloseBtn").addEventListener("click",function(e){
 
 document.addEventListener("click",function(e){
     if(!document.getElementById("datePickerWrapper").contains(e.target)){
-        closeJalaliCalendar();
-    }
-});
-
-document.addEventListener("keydown",function(e){
-    if(e.key === "Escape" && !calendarPopup.classList.contains("hidden")){
         closeJalaliCalendar();
     }
 });
@@ -780,6 +746,7 @@ function askCopyDailyTasks(){
 
     const overlay = document.createElement("div");
     overlay.className = "modal-overlay";
+    overlay.style.display = "flex";
     overlay.setAttribute("role","dialog");
     overlay.setAttribute("aria-modal","true");
 
@@ -821,8 +788,6 @@ function askCopyDailyTasks(){
     card.append(title,message,actions);
     overlay.appendChild(card);
     document.body.appendChild(overlay);
-
-    noButton.focus();
 }
 
 async function copyDailyTasks(){
@@ -872,6 +837,7 @@ function askOpenGoogleCalendar(){
 
     const overlay = document.createElement("div");
     overlay.className = "modal-overlay";
+    overlay.style.display = "flex";
     overlay.setAttribute("role","dialog");
     overlay.setAttribute("aria-modal","true");
 
@@ -913,8 +879,6 @@ function askOpenGoogleCalendar(){
     card.append(title,message,actions);
     overlay.appendChild(card);
     document.body.appendChild(overlay);
-
-    noButton.focus();
 }
 
 function openInGoogleCalendar(){
@@ -963,6 +927,7 @@ function getDailyBackupFilename(){
 function openDailyBackupRestoreDialog(){
     const overlay = document.createElement("div");
     overlay.className = "modal-overlay";
+    overlay.style.display = "flex";
     overlay.setAttribute("role","dialog");
     overlay.setAttribute("aria-modal","true");
 
@@ -1018,8 +983,6 @@ function openDailyBackupRestoreDialog(){
     card.append(title,message,actions);
     overlay.appendChild(card);
     document.body.appendChild(overlay);
-
-    backupBtn.focus();
 }
 
 async function backupDailyTasks(){
@@ -1353,6 +1316,8 @@ function showTasks(){
     });
 }
 
+let editingLibraryValue = null;
+
 function showLibrary(){
     const list = document.getElementById("libraryList");
     const searchTerm = document.getElementById("librarySearch")
@@ -1424,10 +1389,10 @@ function showLibrary(){
         delete2Button.innerText = "🗑️";
         delete2Button.title = "سطل دوم حذف دائمی";
 
-        delete2Button.onclick = function(e){
-            if(e) e.stopPropagation();
+        delete2Button.addEventListener("click",function(e){
+            e.stopPropagation();
             showLibraryDeleteConfirm(item);
-        };
+        });
 
         buttons.append(editButton,deleteButton,delete2Button);
         row.append(checkbox,textBox,buttons);
@@ -1437,8 +1402,6 @@ function showLibrary(){
 
 document.getElementById("librarySearch").addEventListener("input",showLibrary);
 
-let editingLibraryValue = null;
-
 function openLibraryEdit(oldValue){
     editingLibraryValue = oldValue;
 
@@ -1446,7 +1409,7 @@ function openLibraryEdit(oldValue){
     const input = document.getElementById("libraryEditInput");
 
     input.value = oldValue;
-    panel.classList.remove("hidden");
+    panel.style.display = "block";
 
     input.focus();
     input.select();
@@ -1458,7 +1421,7 @@ function cancelLibraryEdit(){
     editingLibraryValue = null;
 
     document.getElementById("libraryEditInput").value = "";
-    document.getElementById("libraryEditPanel").classList.add("hidden");
+    document.getElementById("libraryEditPanel").style.display = "none";
 }
 
 function saveLibraryEdit(){
@@ -1679,53 +1642,74 @@ function showDeleteConfirm(task,wrapper){
     wrapper.appendChild(confirmBox);
 }
 
-let pendingLibraryDeleteValue = null;
-
-const libraryDeleteModal = document.getElementById("libraryDeleteModal");
-const modalItemName = document.getElementById("modalItemName");
-
 function showLibraryDeleteConfirm(item){
-    pendingLibraryDeleteValue = item;
-    modalItemName.innerText = "«"+item+"»";
-    libraryDeleteModal.classList.remove("hidden");
-}
+    const existing = document.getElementById("dynamicLibraryDeleteModal");
+    if(existing) existing.remove();
 
-function closeLibraryDeleteModal(){
-    pendingLibraryDeleteValue = null;
-    libraryDeleteModal.classList.add("hidden");
-}
+    const overlay = document.createElement("div");
+    overlay.id = "dynamicLibraryDeleteModal";
+    overlay.className = "modal-overlay";
+    overlay.style.display = "flex";
+    overlay.setAttribute("role","dialog");
+    overlay.setAttribute("aria-modal","true");
 
-document.getElementById("confirmLibraryDelete").addEventListener("click",function(){
-    if(pendingLibraryDeleteValue===null) return;
+    const card = document.createElement("div");
+    card.className = "modal-card";
 
-    const value = pendingLibraryDeleteValue;
-    const index = library.indexOf(value);
+    const icon = document.createElement("div");
+    icon.className = "modal-icon";
+    icon.innerText = "🗑️";
 
-    if(index!==-1){
-        library.splice(index,1);
-        saveLibrary();
+    const title = document.createElement("div");
+    title.className = "modal-title";
+    title.innerText = "تأیید حذف آیتم";
 
-        if(editingLibraryValue===value){
-            cancelLibraryEdit();
+    const message = document.createElement("div");
+    message.className = "modal-message";
+    message.innerHTML =
+        "آیا مطمئن هستی که می‌خواهی این آیتم را از فهرست دائمی حذف کنی؟<br><strong>«" +
+        item.replace(/</g,"&lt;").replace(/>/g,"&gt;") +
+        "»</strong>";
+
+    const actions = document.createElement("div");
+    actions.className = "modal-actions";
+
+    const confirmBtn = document.createElement("button");
+    confirmBtn.type = "button";
+    confirmBtn.className = "confirm-btn";
+    confirmBtn.innerText = "بله، حذف شود";
+
+    const cancelBtn = document.createElement("button");
+    cancelBtn.type = "button";
+    cancelBtn.className = "modal-cancel";
+    cancelBtn.innerText = "خیر، انصراف";
+
+    confirmBtn.addEventListener("click",function(){
+        const index = library.indexOf(item);
+        if(index !== -1){
+            library.splice(index,1);
+            saveLibrary();
+            if(editingLibraryValue === item){
+                cancelLibraryEdit();
+            }
         }
-    }
+        overlay.remove();
+        showLibrary();
+    });
 
-    closeLibraryDeleteModal();
-    showLibrary();
-});
+    cancelBtn.addEventListener("click",function(){
+        overlay.remove();
+    });
 
-document.getElementById("cancelLibraryDelete")
-    .addEventListener("click",closeLibraryDeleteModal);
+    overlay.addEventListener("click",function(e){
+        if(e.target === overlay) overlay.remove();
+    });
 
-libraryDeleteModal.addEventListener("click",function(e){
-    if(e.target===libraryDeleteModal) closeLibraryDeleteModal();
-});
-
-document.addEventListener("keydown",function(e){
-    if(e.key==="Escape" && !libraryDeleteModal.classList.contains("hidden")){
-        closeLibraryDeleteModal();
-    }
-});
+    actions.append(confirmBtn,cancelBtn);
+    card.append(icon,title,message,actions);
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+}
 
 showTasks();
 showLibrary();
