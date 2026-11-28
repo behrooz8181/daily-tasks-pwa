@@ -1424,10 +1424,10 @@ function showLibrary(){
         delete2Button.innerText = "🗑️";
         delete2Button.title = "سطل دوم حذف دائمی";
 
-        delete2Button.addEventListener("click",function(e){
-            e.stopPropagation();
+        delete2Button.onclick = function(e){
+            if(e) e.stopPropagation();
             showLibraryDeleteConfirm(item);
-        });
+        };
 
         buttons.append(editButton,deleteButton,delete2Button);
         row.append(checkbox,textBox,buttons);
@@ -1688,6 +1688,7 @@ function showLibraryDeleteConfirm(item){
     pendingLibraryDeleteValue = item;
     modalItemName.innerText = "«"+item+"»";
     libraryDeleteModal.classList.remove("hidden");
+    alert("سطل دوم کلیک شد: " + item);
 }
 
 function closeLibraryDeleteModal(){
