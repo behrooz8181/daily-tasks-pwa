@@ -1,6 +1,7 @@
 
 const CACHE_NAME = "daily-tasks-pwa-v2";
 
+
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
