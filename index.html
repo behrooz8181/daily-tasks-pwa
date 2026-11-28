@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#155eaa">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="کارهای روزانه">
 <title>کارهای روزانه</title>
 
 <style>
@@ -72,14 +75,14 @@ button{touch-action:manipulation;cursor:pointer}
 .library-title{font-size:16px;font-weight:bold;margin-bottom:8px}
 .library-help{color:#666;font-size:12px;line-height:1.9;margin-bottom:12px}
 #librarySearch{width:100%;padding:11px;border:1px solid #bbb;border-radius:8px;font-size:14px;margin-bottom:10px}
-.library-list{max-height:350px;overflow-y:auto;background:white;border:1px solid #e4e4e4;border-radius:8px}
+.library-list{max-height:350px;overflow-y:auto;-webkit-overflow-scrolling:touch;background:white;border:1px solid #e4e4e4;border-radius:8px}
 .library-item{display:flex;align-items:flex-start;gap:9px;padding:10px;border-bottom:1px solid #eee;font-size:14px;line-height:1.8;overflow-wrap:anywhere}
 .library-item:last-child{border-bottom:none}
 .library-item input[type=checkbox]{width:19px;height:19px;flex-shrink:0;cursor:pointer;margin-top:5px}
 .library-item label{flex:1;min-width:0;cursor:pointer;overflow-wrap:anywhere}
 .library-item-text{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.9}
 .library-item-buttons{display:flex;gap:5px;flex-shrink:0}
-.library-item-buttons button{border:none;background:transparent;font-size:18px;padding:2px}
+.library-item-buttons button{border:none;background:transparent;font-size:18px;padding:4px}
 .library-edit-btn{color:#1976d2}
 .library-delete-btn{color:#d32f2f}
 
@@ -362,12 +365,15 @@ function askExitApp(){
 function performExit(){
     isAppExited = true;
     allowUnloadWithoutPrompt = true;
+
+    const appEl = document.getElementById("appContainer");
+    const exitedEl = document.getElementById("exitedScreen");
+    if(appEl) appEl.classList.add("hidden");
+    if(exitedEl) exitedEl.classList.remove("hidden");
+
     try{
         window.close();
     }catch(err){}
-
-    document.getElementById("appContainer").classList.add("hidden");
-    document.getElementById("exitedScreen").classList.remove("hidden");
 }
 
 function reopenApp(){
@@ -674,15 +680,21 @@ document.addEventListener("keydown",function(e){
 initJalaliSelectors();
 updateDateDisplay();
 
-/* خواندن امن اطلاعات */
+/* خواندن و نوشتن امن اطلاعات */
 function readStorage(key,fallback){
     try{
-        const value = localStorage.getItem(key);
+        const value = window.localStorage.getItem(key);
         if(value === null) return fallback;
         return JSON.parse(value);
     }catch(error){
         return fallback;
     }
+}
+
+function writeStorage(key,value){
+    try{
+        window.localStorage.setItem(key,JSON.stringify(value));
+    }catch(error){}
 }
 
 /* کارهای روزانه */
@@ -725,11 +737,11 @@ if(!Array.isArray(library)){
 
 /* ذخیره اطلاعات */
 function saveTasks(){
-    localStorage.setItem("dailyTasks",JSON.stringify(tasks));
+    writeStorage("dailyTasks",tasks);
 }
 
 function saveLibrary(){
-    localStorage.setItem("dailyTaskLibrary",JSON.stringify(library));
+    writeStorage("dailyTaskLibrary",library);
 }
 
 /* افزودن به حافظه فهرست */
@@ -1442,16 +1454,23 @@ function showLibrary(){
 document.getElementById("librarySearch").addEventListener("input",showLibrary);
 
 document.getElementById("libraryList").addEventListener("click",function(e){
-    const deleteButton = e.target.closest
-        ? e.target.closest(".library-delete-btn")
+    const targetEl = (e.target && e.target.nodeType === 1)
+        ? e.target
+        : (e.target && e.target.parentElement ? e.target.parentElement : null);
+
+    const deleteButton = (targetEl && typeof targetEl.closest === "function")
+        ? targetEl.closest(".library-delete-btn")
         : null;
 
     if(!deleteButton) return;
 
     e.preventDefault();
+    e.stopPropagation();
 
     const item = deleteButton.dataset.item;
-    showLibraryDeleteConfirm(item);
+    if(typeof item === "string" && item.length > 0){
+        showLibraryDeleteConfirm(item);
+    }
 });
 
 /* بازکردن کادر ویرایش مستقل زیر فهرست */
