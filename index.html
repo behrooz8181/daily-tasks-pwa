@@ -1431,26 +1431,12 @@ function showLibrary(){
             openLibraryEdit(item);
         });
 
-        const deleteButton = document.createElement("div");
-       /* deleteButton.type = "button";   */
-        deleteButton.className = "library-delete-btn";
-        deleteButton.innerText = "🗑️";
-        deleteButton.title = "حذف این آیتم";
-
-
-/*تغییر دادم
-      
-        deleteButton.addEventListener("click",function(){
-            showLibraryDeleteConfirm(item);
-        });
-
-*/
-
-      deleteButton.addEventListener("pointerup",function(e){
-    e.preventDefault();
-    e.stopPropagation();
-        alert("دکمه حذف لمس شد");
-    showLibraryDeleteConfirm(item);
+        const deleteButton = document.createElement("button");
+deleteButton.type = "button";
+deleteButton.className = "library-delete-btn";
+deleteButton.innerText = "🗑️";
+deleteButton.title = "حذف این آیتم";
+deleteButton.dataset.item = item;
 });
 
 
