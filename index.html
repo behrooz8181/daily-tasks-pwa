@@ -1437,10 +1437,24 @@ function showLibrary(){
         deleteButton.innerText = "🗑️";
         deleteButton.title = "حذف این آیتم";
 
+
+/*تغییر دادم
+      
         deleteButton.addEventListener("click",function(){
             showLibraryDeleteConfirm(item);
         });
 
+*/
+
+      deleteButton.addEventListener("click",function(e){
+    e.preventDefault();
+    e.stopPropagation();
+    showLibraryDeleteConfirm(item);
+});
+
+
+      /*.  end.    */
+      
         buttons.append(editButton,deleteButton);
         row.append(checkbox,textBox,buttons);
         list.appendChild(row);
