@@ -84,7 +84,6 @@ button{touch-action:manipulation;cursor:pointer}
 .library-item-buttons button{border:none;font-size:18px;padding:4px}
 .library-edit-btn{background:transparent;color:#1976d2}
 .library-delete-btn{background:#ffebee;color:#d32f2f;border-radius:6px}
-.library-delete2-btn{background:#ede7f6;color:#5e35b1;border-radius:6px}
 
 .library-edit-panel{margin-top:12px;padding:12px;background:#fff;border:1px solid #9dbfe0;border-radius:9px}
 .library-edit-title{font-weight:bold;font-size:14px;margin-bottom:10px}
@@ -300,6 +299,7 @@ function askExitApp(){
 
     const overlay = document.createElement("div");
     overlay.className = "modal-overlay";
+    overlay.style.display = "flex";
     overlay.setAttribute("role","dialog");
     overlay.setAttribute("aria-modal","true");
 
@@ -451,6 +451,14 @@ const jalaliMonths = [
 const weekDays = ["یکشنبه","دوشنبه","سه‌شنبه","چهارشنبه","پنجشنبه","جمعه","شنبه"];
 const satToFriWeekDays = ["شنبه","یکشنبه","دوشنبه","سه‌شنبه","چهارشنبه","پنجشنبه","جمعه"];
 
+function getSafeSelectedDate(){
+    if(selectedDate instanceof Date && !isNaN(selectedDate.getTime())){
+        return new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate());
+    }
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
 function getPersianWeekDayName(dateObj){
     return weekDays[dateObj.getDay()];
 }
@@ -460,8 +468,9 @@ function formatJalaliSlashDate(jy,jm,jd){
 }
 
 function buildDateLabel(dateObj){
-    const j = gregorianToJalali(dateObj.getFullYear(), dateObj.getMonth()+1, dateObj.getDate());
-    const wd = getPersianWeekDayName(dateObj);
+    const safeDate = (dateObj instanceof Date && !isNaN(dateObj.getTime())) ? dateObj : getSafeSelectedDate();
+    const j = gregorianToJalali(safeDate.getFullYear(), safeDate.getMonth()+1, safeDate.getDate());
+    const wd = getPersianWeekDayName(safeDate);
     return `${wd} مورخ ${formatJalaliSlashDate(j.jy, j.jm, j.jd)}`;
 }
 
@@ -482,6 +491,7 @@ const yearSelect = document.getElementById("jalaliYearSelect");
 const daysGrid = document.getElementById("jalaliDaysGrid");
 
 function updateDateDisplay(){
+    selectedDate = getSafeSelectedDate();
     dateTextEl.innerText = buildDateLabel(selectedDate);
 }
 
@@ -833,7 +843,7 @@ function formatGoogleCalendarDateTime(dateObj, hours, minutes, seconds = 0){
 function askOpenGoogleCalendar(){
     if(tasks.length===0) return;
 
-    const targetLabel = buildDateLabel(selectedDate);
+    const targetLabel = buildDateLabel(getSafeSelectedDate());
 
     const overlay = document.createElement("div");
     overlay.className = "modal-overlay";
@@ -884,7 +894,7 @@ function askOpenGoogleCalendar(){
 function openInGoogleCalendar(){
     if(tasks.length===0) return;
 
-    const baseDate = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate());
+    const baseDate = getSafeSelectedDate();
     const startParam = formatGoogleCalendarDateTime(baseDate, 0, 30, 0);
     const endParam   = formatGoogleCalendarDateTime(baseDate, 0, 45, 0);
     const datesParam = `${startParam}/${endParam}`;
@@ -901,17 +911,19 @@ function openInGoogleCalendar(){
 }
 
 function isSelectedDateToday(){
+    const baseDate = getSafeSelectedDate();
     const todayCheck = new Date();
     todayCheck.setHours(0,0,0,0);
     return (
-        selectedDate.getFullYear() === todayCheck.getFullYear() &&
-        selectedDate.getMonth() === todayCheck.getMonth() &&
-        selectedDate.getDate() === todayCheck.getDate()
+        baseDate.getFullYear() === todayCheck.getFullYear() &&
+        baseDate.getMonth() === todayCheck.getMonth() &&
+        baseDate.getDate() === todayCheck.getDate()
     );
 }
 
 function getDailyBackupFilename(){
-    const j = gregorianToJalali(selectedDate.getFullYear(), selectedDate.getMonth()+1, selectedDate.getDate());
+    const baseDate = getSafeSelectedDate();
+    const j = gregorianToJalali(baseDate.getFullYear(), baseDate.getMonth()+1, baseDate.getDate());
     const pad = n => String(n).padStart(2,"0");
     const jalaliPart = `${j.jy}-${pad(j.jm)}-${pad(j.jd)}`;
 
@@ -961,14 +973,14 @@ function openDailyBackupRestoreDialog(){
     cancelBtn.className = "modal-cancel";
     cancelBtn.innerText = "انصراف";
 
-    backupBtn.addEventListener("click",async function(){
+    backupBtn.addEventListener("click",function(){
         overlay.remove();
-        await backupDailyTasks();
+        backupDailyTasks();
     });
 
-    restoreBtn.addEventListener("click",async function(){
+    restoreBtn.addEventListener("click",function(){
         overlay.remove();
-        await requestDailyTasksRestore();
+        requestDailyTasksRestore();
     });
 
     cancelBtn.addEventListener("click",function(){
@@ -985,21 +997,105 @@ function openDailyBackupRestoreDialog(){
     document.body.appendChild(overlay);
 }
 
+function showIosBackupSheet(filename, jsonText){
+    const existing = document.getElementById("iosBackupSheetModal");
+    if(existing) existing.remove();
+
+    const overlay = document.createElement("div");
+    overlay.id = "iosBackupSheetModal";
+    overlay.className = "modal-overlay";
+    overlay.style.display = "flex";
+    overlay.setAttribute("role","dialog");
+    overlay.setAttribute("aria-modal","true");
+
+    const card = document.createElement("div");
+    card.className = "modal-card";
+
+    const title = document.createElement("div");
+    title.className = "modal-title";
+    title.innerText = "ذخیره فایل پشتیبان در آیفون";
+
+    const message = document.createElement("div");
+    message.className = "modal-message";
+    message.innerText =
+        `نام فایل: ${filename}\nدر آیفون می‌توانید فایل را به اشتراک بگذارید یا متن JSON را کپی کنید.`;
+
+    const actions = document.createElement("div");
+    actions.className = "modal-actions-vertical";
+
+    if(typeof navigator.share === "function" && typeof File === "function"){
+        const shareBtn = document.createElement("button");
+        shareBtn.type = "button";
+        shareBtn.className = "backup-btn";
+        shareBtn.innerText = "📤 اشتراک‌گذاری و ذخیره در Files";
+        shareBtn.addEventListener("click",async function(){
+            try{
+                const fileObj = new File([jsonText], filename, {type:"application/json"});
+                await navigator.share({files:[fileObj], title:filename});
+                overlay.remove();
+            }catch(err){}
+        });
+        actions.appendChild(shareBtn);
+    }
+
+    const copyJsonBtn = document.createElement("button");
+    copyJsonBtn.type = "button";
+    copyJsonBtn.className = "restore-btn";
+    copyJsonBtn.innerText = "📋 کپی متن پشتیبان (JSON)";
+    copyJsonBtn.addEventListener("click",async function(){
+        try{
+            if(navigator.clipboard && window.isSecureContext){
+                await navigator.clipboard.writeText(jsonText);
+                overlay.remove();
+                return;
+            }
+        }catch(err){}
+
+        const ta = document.createElement("textarea");
+        ta.value = jsonText;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try{
+            document.execCommand("copy");
+        }catch(err){}
+        ta.remove();
+        overlay.remove();
+    });
+
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "modal-cancel";
+    closeBtn.innerText = "بستن";
+    closeBtn.addEventListener("click",function(){
+        overlay.remove();
+    });
+
+    actions.appendChild(copyJsonBtn);
+    actions.appendChild(closeBtn);
+    card.append(title,message,actions);
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+}
+
 async function backupDailyTasks(){
+    const baseDate = getSafeSelectedDate();
     const filename = getDailyBackupFilename();
     const backupData = {
         app:"dailyTasks",
         version:1,
         createdAt:new Date().toISOString(),
-        selectedDate:selectedDate.toISOString(),
+        selectedDate:baseDate.toISOString(),
         tasks:tasks.map(t=>({text:t.text,done:t.done===true}))
     };
 
     const json = JSON.stringify(backupData,null,2);
-    const blob = new Blob([json],{type:"application/json;charset=utf-8"});
 
     if(typeof window.showSaveFilePicker === "function"){
         try{
+            const blob = new Blob([json],{type:"application/json;charset=utf-8"});
             const handle = await window.showSaveFilePicker({
                 suggestedName:filename,
                 types:[{
@@ -1016,14 +1112,25 @@ async function backupDailyTasks(){
         }
     }
 
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),2000);
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+    try{
+        const blob = new Blob([json],{type:"application/octet-stream"});
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        link.rel = "noopener";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),4000);
+    }catch(err){}
+
+    if(isIOS){
+        showIosBackupSheet(filename, json);
+    }
 }
 
 async function requestDailyTasksRestore(){
@@ -1383,18 +1490,7 @@ function showLibrary(){
             showLibraryDeleteConfirm(item);
         });
 
-        const delete2Button = document.createElement("button");
-        delete2Button.type = "button";
-        delete2Button.className = "library-delete2-btn";
-        delete2Button.innerText = "🗑️";
-        delete2Button.title = "سطل دوم حذف دائمی";
-
-        delete2Button.addEventListener("click",function(e){
-            e.stopPropagation();
-            showLibraryDeleteConfirm(item);
-        });
-
-        buttons.append(editButton,deleteButton,delete2Button);
+        buttons.append(editButton,deleteButton);
         row.append(checkbox,textBox,buttons);
         list.appendChild(row);
     });
