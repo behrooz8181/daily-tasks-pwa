@@ -2,14 +2,9 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-  
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#155eaa">
-
-
-  
 <title>کارهای روزانه</title>
 
 <style>
@@ -1432,16 +1427,12 @@ function showLibrary(){
         });
 
         const deleteButton = document.createElement("button");
-deleteButton.type = "button";
-deleteButton.className = "library-delete-btn";
-deleteButton.innerText = "🗑️";
-deleteButton.title = "حذف این آیتم";
-deleteButton.dataset.item = item;
-});
+        deleteButton.type = "button";
+        deleteButton.className = "library-delete-btn";
+        deleteButton.innerText = "🗑️";
+        deleteButton.title = "حذف این آیتم";
+        deleteButton.dataset.item = item;
 
-
-      /*.  end.    */
-      
         buttons.append(editButton,deleteButton);
         row.append(checkbox,textBox,buttons);
         list.appendChild(row);
@@ -1450,30 +1441,19 @@ deleteButton.dataset.item = item;
 
 document.getElementById("librarySearch").addEventListener("input",showLibrary);
 
-
-  document.getElementById("libraryList").addEventListener("click",function(e){
-
+document.getElementById("libraryList").addEventListener("click",function(e){
     const deleteButton = e.target.closest
-    ? e.target.closest(".library-delete-btn")
-    : null;
+        ? e.target.closest(".library-delete-btn")
+        : null;
 
     if(!deleteButton) return;
 
     e.preventDefault();
 
     const item = deleteButton.dataset.item;
-
     showLibraryDeleteConfirm(item);
-
 });
 
-
-
-
-
-
-
-  
 /* بازکردن کادر ویرایش مستقل زیر فهرست */
 let editingLibraryValue = null;
 
@@ -1791,8 +1771,5 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
-
-  
-  
 </body>
 </html>
