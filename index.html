@@ -385,7 +385,6 @@ function reopenApp(){
     armBackTrap();
 }
 
-/* اعداد فارسی و لاتین */
 function toPersianNumber(number){
     return String(number).replace(/\d/g,digit=>"۰۱۲۳۴۵۶۷۸۹"[digit]);
 }
@@ -394,7 +393,6 @@ function toLatinNumber(str){
     return String(str).replace(/[۰-۹]/g,d=>"0123456789"["۰۱۲۳۴۵۶۷۸۹".indexOf(d)]);
 }
 
-/* تبدیل تاریخ میلادی و شمسی (الگوریتم دقیق جلالی) */
 function div(a,b){
     return Math.floor(a/b);
 }
@@ -488,7 +486,6 @@ function buildDateLabel(dateObj){
     return `${wd} مورخ ${formatJalaliSlashDate(j.jy, j.jm, j.jd)}`;
 }
 
-/* تاریخ انتخاب‌شده (پیش‌فرض تاریخ سیستم) و تاریخ امروز */
 const systemToday = new Date();
 systemToday.setHours(0,0,0,0);
 
@@ -680,7 +677,6 @@ document.addEventListener("keydown",function(e){
 initJalaliSelectors();
 updateDateDisplay();
 
-/* خواندن و نوشتن امن اطلاعات */
 function readStorage(key,fallback){
     try{
         const value = window.localStorage.getItem(key);
@@ -697,7 +693,6 @@ function writeStorage(key,value){
     }catch(error){}
 }
 
-/* کارهای روزانه */
 let tasks = readStorage("dailyTasks",null);
 
 if(!Array.isArray(tasks)){
@@ -718,7 +713,6 @@ tasks = tasks
     .filter(t=>t&&typeof t.text==="string")
     .map(t=>({text:t.text,done:t.done===true}));
 
-/* فهرست دائمی */
 let library = readStorage("dailyTaskLibrary",null);
 
 if(!Array.isArray(library)){
@@ -735,7 +729,6 @@ if(!Array.isArray(library)){
     saveLibrary();
 }
 
-/* ذخیره اطلاعات */
 function saveTasks(){
     writeStorage("dailyTasks",tasks);
 }
@@ -744,7 +737,6 @@ function saveLibrary(){
     writeStorage("dailyTaskLibrary",library);
 }
 
-/* افزودن به حافظه فهرست */
 function addToLibraryMemory(value){
     value = value.trim();
     if(!value) return false;
@@ -770,7 +762,6 @@ function addToLibrary(value){
     return added;
 }
 
-/* ساخت متن مرتب‌شده کارهای روزانه */
 function getFormattedDailyTasksText(){
     const sortedTasks = [...tasks].sort((a,b)=>{
         if(a.done===b.done) return 0;
@@ -783,7 +774,6 @@ function getFormattedDailyTasksText(){
     }).join("\n");
 }
 
-/* سؤال تأیید کپی کارهای روزانه */
 function askCopyDailyTasks(){
     if(tasks.length===0) return;
 
@@ -834,7 +824,6 @@ function askCopyDailyTasks(){
     noButton.focus();
 }
 
-/* کپی همه کارهای روزانه همراه با وضعیت انجام؛ بدون پیام پس از کپی */
 async function copyDailyTasks(){
     if(tasks.length===0) return;
 
@@ -845,9 +834,7 @@ async function copyDailyTasks(){
             await navigator.clipboard.writeText(copyText);
             return;
         }
-    }catch(error){
-        /* ادامه با روش جایگزین */
-    }
+    }catch(error){}
 
     const textarea = document.createElement("textarea");
     textarea.value = copyText;
@@ -864,14 +851,11 @@ async function copyDailyTasks(){
 
     try{
         document.execCommand("copy");
-    }catch(error){
-        /* بدون نمایش پیام */
-    }
+    }catch(error){}
 
     textarea.remove();
 }
 
-/* قالب تاریخ و ساعت محلی YYYYMMDDTHHMMSS برای بازه ۰۰:۳۰ تا ۰۰:۴۵ */
 function formatGoogleCalendarDateTime(dateObj, hours, minutes, seconds = 0){
     const pad = n => String(n).padStart(2,"0");
     return (
@@ -880,7 +864,6 @@ function formatGoogleCalendarDateTime(dateObj, hours, minutes, seconds = 0){
     );
 }
 
-/* سؤال تأیید بردن به گوگل کلندر */
 function askOpenGoogleCalendar(){
     if(tasks.length===0) return;
 
@@ -933,7 +916,6 @@ function askOpenGoogleCalendar(){
     noButton.focus();
 }
 
-/* باز کردن صفحه ساخت رویداد گوگل کلندر با تاریخ انتخاب‌شده و بازه ۰۰:۳۰ تا ۰۰:۴۵ */
 function openInGoogleCalendar(){
     if(tasks.length===0) return;
 
@@ -953,7 +935,6 @@ function openInGoogleCalendar(){
     window.open(url, "_blank", "noopener,noreferrer");
 }
 
-/* بررسی اینکه آیا متغیر تاریخ روزانه (selectedDate) برابر با امروز است یا خیر */
 function isSelectedDateToday(){
     const todayCheck = new Date();
     todayCheck.setHours(0,0,0,0);
@@ -964,7 +945,6 @@ function isSelectedDateToday(){
     );
 }
 
-/* نام فایل پشتیبان روزانه بر اساس متغیر تاریخ روزانه (selectedDate) */
 function getDailyBackupFilename(){
     const j = gregorianToJalali(selectedDate.getFullYear(), selectedDate.getMonth()+1, selectedDate.getDate());
     const pad = n => String(n).padStart(2,"0");
@@ -979,7 +959,6 @@ function getDailyBackupFilename(){
     return `day-${jalaliPart}.json`;
 }
 
-/* پنجره انتخاب پشتیبان‌گیری یا بازیابی ردیف‌های متغیر روزانه */
 function openDailyBackupRestoreDialog(){
     const overlay = document.createElement("div");
     overlay.className = "modal-overlay";
@@ -1042,7 +1021,6 @@ function openDailyBackupRestoreDialog(){
     backupBtn.focus();
 }
 
-/* پشتیبان‌گیری ردیف‌های متغیر روزانه (تیک خورده و تیک نخورده) با انتخاب مسیر توسط کاربر */
 async function backupDailyTasks(){
     const filename = getDailyBackupFilename();
     const backupData = {
@@ -1084,7 +1062,6 @@ async function backupDailyTasks(){
     setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
 
-/* انتخاب فایل پشتیبان روزانه از مسیر دلخواه کاربر */
 async function requestDailyTasksRestore(){
     if(typeof window.showOpenFilePicker === "function"){
         try{
@@ -1154,12 +1131,9 @@ async function processDailyRestoreFile(file){
 
         saveTasks();
         showTasks();
-    }catch(error){
-        /* بدون نمایش الرت */
-    }
+    }catch(error){}
 }
 
-/* تاریخ شمسی برای نام فایل فهرست دائمی */
 function getPersianBackupDate(){
     const parts = new Intl.DateTimeFormat("fa-IR-u-ca-persian",{
         year:"numeric",
@@ -1176,7 +1150,6 @@ function getPersianBackupDate(){
     return values.year+"-"+values.month+"-"+values.day;
 }
 
-/* پشتیبان‌گیری فقط از فهرست دائمی */
 async function backupLibrary(){
     if(!confirm(
         "آیا می‌خواهی از فهرست آیتم‌های دائمی پشتیبان بگیری؟\n\n"+
@@ -1229,7 +1202,6 @@ async function backupLibrary(){
     setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
 
-/* تأیید پیش از بازیابی فهرست دائمی */
 function requestLibraryRestore(){
     if(!confirm(
         "آیا می‌خواهی فهرست آیتم‌های دائمی را از فایل پشتیبان بازیابی کنی؟\n\n"+
@@ -1246,7 +1218,6 @@ function requestLibraryRestore(){
     input.click();
 }
 
-/* بازیابی فایل پشتیبان فهرست دائمی */
 document.getElementById("libraryBackupFile").addEventListener("change",function(event){
     const file = event.target.files && event.target.files[0];
     if(!file) return;
@@ -1298,7 +1269,6 @@ document.getElementById("libraryBackupFile").addEventListener("change",function(
     reader.readAsText(file,"UTF-8");
 });
 
-/* مرتب‌سازی کارها */
 function sortTasks(){
     tasks.sort((a,b)=>{
         if(a.done===b.done) return 0;
@@ -1306,7 +1276,6 @@ function sortTasks(){
     });
 }
 
-/* نمایش کارهای روزانه */
 function showTasks(){
     const list = document.getElementById("taskList");
     list.innerHTML = "";
@@ -1383,7 +1352,6 @@ function showTasks(){
     });
 }
 
-/* نمایش فهرست دائمی و جستجو */
 function showLibrary(){
     const list = document.getElementById("libraryList");
     const searchTerm = document.getElementById("librarySearch")
@@ -1443,7 +1411,11 @@ function showLibrary(){
         deleteButton.className = "library-delete-btn";
         deleteButton.innerText = "🗑️";
         deleteButton.title = "حذف این آیتم";
-        deleteButton.dataset.item = item;
+
+        deleteButton.addEventListener("click",function(e){
+            e.stopPropagation();
+            showLibraryDeleteConfirm(item);
+        });
 
         buttons.append(editButton,deleteButton);
         row.append(checkbox,textBox,buttons);
@@ -1453,27 +1425,6 @@ function showLibrary(){
 
 document.getElementById("librarySearch").addEventListener("input",showLibrary);
 
-document.getElementById("libraryList").addEventListener("click",function(e){
-    const targetEl = (e.target && e.target.nodeType === 1)
-        ? e.target
-        : (e.target && e.target.parentElement ? e.target.parentElement : null);
-
-    const deleteButton = (targetEl && typeof targetEl.closest === "function")
-        ? targetEl.closest(".library-delete-btn")
-        : null;
-
-    if(!deleteButton) return;
-
-    e.preventDefault();
-    e.stopPropagation();
-
-    const item = deleteButton.dataset.item;
-    if(typeof item === "string" && item.length > 0){
-        showLibraryDeleteConfirm(item);
-    }
-});
-
-/* بازکردن کادر ویرایش مستقل زیر فهرست */
 let editingLibraryValue = null;
 
 function openLibraryEdit(oldValue){
@@ -1491,7 +1442,6 @@ function openLibraryEdit(oldValue){
     panel.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 
-/* لغو ویرایش؛ هیچ تغییری ذخیره نمی‌شود */
 function cancelLibraryEdit(){
     editingLibraryValue = null;
 
@@ -1499,7 +1449,6 @@ function cancelLibraryEdit(){
     document.getElementById("libraryEditPanel").classList.add("hidden");
 }
 
-/* ذخیره ویرایش فقط پس از تأیید کاربر */
 function saveLibraryEdit(){
     if(editingLibraryValue===null) return;
 
@@ -1545,7 +1494,6 @@ document.getElementById("libraryEditInput").addEventListener("keydown",function(
     if(e.key==="Escape") cancelLibraryEdit();
 });
 
-/* انتخاب یا لغو انتخاب آیتم‌های قابل مشاهده */
 function selectAllLibrary(checked){
     document.querySelectorAll("#libraryList input[type=checkbox]")
         .forEach(checkbox=>{
@@ -1553,7 +1501,6 @@ function selectAllLibrary(checked){
         });
 }
 
-/* افزودن آیتم‌های انتخاب‌شده بدون تکرار */
 function addSelectedTasks(){
     const selected = Array.from(
         document.querySelectorAll("#libraryList input[type=checkbox]:checked")
@@ -1593,7 +1540,6 @@ function addSelectedTasks(){
     }
 }
 
-/* افزودن دستی کار جدید؛ جلوگیری از تکرار */
 function addTask(){
     const input = document.getElementById("taskInput");
     const value = input.value.trim();
@@ -1626,7 +1572,6 @@ document.getElementById("taskInput").addEventListener("keydown",function(e){
     if(e.key==="Enter") addTask();
 });
 
-/* ویرایش کار روزانه */
 function startEdit(task,wrapper){
     if(!wrapper) return;
 
@@ -1688,7 +1633,6 @@ function startEdit(task,wrapper){
     input.focus();
 }
 
-/* تأیید حذف کار روزانه */
 function showDeleteConfirm(task,wrapper){
     if(wrapper.querySelector(".delete-confirm")) return;
 
@@ -1723,7 +1667,6 @@ function showDeleteConfirm(task,wrapper){
     wrapper.appendChild(confirmBox);
 }
 
-/* تأیید حذف یک آیتم دائمی */
 let pendingLibraryDeleteValue = null;
 
 const libraryDeleteModal = document.getElementById("libraryDeleteModal");
@@ -1772,7 +1715,6 @@ document.addEventListener("keydown",function(e){
     }
 });
 
-/* اجرای اولیه */
 showTasks();
 showLibrary();
 </script>
