@@ -1450,6 +1450,30 @@ deleteButton.dataset.item = item;
 
 document.getElementById("librarySearch").addEventListener("input",showLibrary);
 
+
+  document.getElementById("libraryList").addEventListener("click",function(e){
+
+    const deleteButton = e.target.closest
+    ? e.target.closest(".library-delete-btn")
+    : null;
+
+    if(!deleteButton) return;
+
+    e.preventDefault();
+
+    const item = deleteButton.dataset.item;
+
+    showLibraryDeleteConfirm(item);
+
+});
+
+
+
+
+
+
+
+  
 /* بازکردن کادر ویرایش مستقل زیر فهرست */
 let editingLibraryValue = null;
 
